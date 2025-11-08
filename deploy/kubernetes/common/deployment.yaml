@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bet-server-deployment
+  namespace: hashrace-bet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bet-server
+  template:
+    metadata:
+      labels:
+        app: bet-server
+    spec:
+      containers:
+        - name: bet-server-container
+          image: asia-docker.pkg.dev/hashrace-game/hashrace-docker-asia-repo/bet-server:latest
+          ports:
+            - containerPort: 3002 # 与 Dockerfile 中 EXPOSE 的端口一致
+              name: http
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 2000Mi
+            requests:
+              cpu: 100m
+              memory: 200Mi
+          livenessProbe:
+            failureThreshold: 3
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
+            httpGet:
+
+              path: /health
+              port: http
+              scheme: HTTP
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 30
+            periodSeconds: 5
+            successThreshold: 1
+            httpGet:
+
+              path: /health
+              port: http
+              scheme: HTTP
+            timeoutSeconds: 1
+          startupProbe:
+            failureThreshold: 40
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
+            httpGet:
+
+              path: /health
+              port: http
+              scheme: HTTP

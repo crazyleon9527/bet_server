@@ -1,0 +1,2975 @@
+definitions:
+  dao.TradeFilter:
+    properties:
+      endTime:
+        description: 使用指针类型，允许API调用者不传此参数
+        type: string
+      minAmount:
+        description: 最小金额筛选
+        type: number
+      optionId:
+        type: integer
+      page:
+        description: 分页参数
+        type: integer
+      pageSize:
+        type: integer
+      sortBy:
+        description: 排序参数
+        type: string
+      startTime:
+        description: 使用指针类型，允许API调用者不传此参数
+        type: string
+      topicId:
+        type: integer
+    type: object
+  entity.CategoryStatus:
+    enum:
+    - 0
+    - 1
+    format: int64
+    type: integer
+    x-enum-comments:
+      CategoryStatusActive: 已激活
+      CategoryStatusInactive: 未激活
+    x-enum-descriptions:
+    - 未激活
+    - 已激活
+    x-enum-varnames:
+    - CategoryStatusInactive
+    - CategoryStatusActive
+  entity.CategoryStyle:
+    enum:
+    - DEFAULT
+    - HIGHLIGHT
+    - CARD
+    - MINIMAL
+    type: string
+    x-enum-comments:
+      CategoryStyleCard: 卡片
+      CategoryStyleDefault: 默认
+      CategoryStyleHighlight: 高亮
+      CategoryStyleMinimal: 简约
+    x-enum-descriptions:
+    - 默认
+    - 高亮
+    - 卡片
+    - 简约
+    x-enum-varnames:
+    - CategoryStyleDefault
+    - CategoryStyleHighlight
+    - CategoryStyleCard
+    - CategoryStyleMinimal
+  entity.ChangeType:
+    enum:
+    - INCREASE
+    - DECREASE
+    - NONE
+    type: string
+    x-enum-comments:
+      ChangeTypeDecrease: 减少
+      ChangeTypeIncrease: 增加
+      ChangeTypeNone: 无影响
+    x-enum-descriptions:
+    - 增加
+    - 减少
+    - 无影响
+    x-enum-varnames:
+    - ChangeTypeIncrease
+    - ChangeTypeDecrease
+    - ChangeTypeNone
+  entity.OptionSettlementStatus:
+    enum:
+    - WAITING
+    - WIN
+    - LOSE
+    type: string
+    x-enum-comments:
+      OptionSettlementStatusLose: 未胜出
+      OptionSettlementStatusWaiting: 等待结果
+      OptionSettlementStatusWin: 胜出
+    x-enum-descriptions:
+    - 等待结果
+    - 胜出
+    - 未胜出
+    x-enum-varnames:
+    - OptionSettlementStatusWaiting
+    - OptionSettlementStatusWin
+    - OptionSettlementStatusLose
+  entity.OptionType:
+    enum:
+    - 1
+    - 0
+    format: int64
+    type: integer
+    x-enum-comments:
+      OptionTypeNo: 负
+      OptionTypeYes: 胜
+    x-enum-descriptions:
+    - 胜
+    - 负
+    x-enum-varnames:
+    - OptionTypeYes
+    - OptionTypeNo
+  entity.Order:
+    properties:
+      category:
+        $ref: '#/definitions/entity.OrderCategory'
+      filledQuantity:
+        minimum: 0
+        type: integer
+      id:
+        type: integer
+      note:
+        type: string
+      optionId:
+        type: integer
+      orderType:
+        $ref: '#/definitions/entity.OrderType'
+      partnerId:
+        type: integer
+      price:
+        type: number
+      requestId:
+        type: string
+      status:
+        $ref: '#/definitions/entity.OrderStatus'
+      topicId:
+        type: integer
+      totalQuantity:
+        type: integer
+      uid:
+        type: integer
+      unfilledQuantity:
+        minimum: 0
+        type: integer
+      userId:
+        type: integer
+      username:
+        type: string
+    required:
+    - optionId
+    - orderType
+    - partnerId
+    - price
+    - status
+    - topicId
+    - totalQuantity
+    - uid
+    - userId
+    - username
+    type: object
+  entity.OrderCategory:
+    enum:
+    - LIMIT
+    - MARKET
+    type: string
+    x-enum-varnames:
+    - OrderCategoryLimit
+    - OrderCategoryMarket
+  entity.OrderHistory:
+    properties:
+      avgFillPrice:
+        minimum: 0
+        type: number
+      category:
+        $ref: '#/definitions/entity.OrderCategory'
+      completedAt:
+        type: string
+      finalFilledQuantity:
+        minimum: 0
+        type: integer
+      finalStatus:
+        $ref: '#/definitions/entity.OrderHistoryStatus'
+      id:
+        type: integer
+      optionId:
+        type: integer
+      orderType:
+        $ref: '#/definitions/entity.OrderType'
+      originalOrderId:
+        type: integer
+      partnerId:
+        type: integer
+      price:
+        type: number
+      topicId:
+        type: integer
+      totalQuantity:
+        type: integer
+      uid:
+        type: integer
+      userId:
+        type: integer
+      username:
+        type: string
+    required:
+    - finalFilledQuantity
+    - finalStatus
+    - optionId
+    - orderType
+    - originalOrderId
+    - partnerId
+    - price
+    - topicId
+    - totalQuantity
+    - uid
+    - userId
+    - username
+    type: object
+  entity.OrderHistoryStatus:
+    enum:
+    - FILLED
+    - CANCELED
+    - PARTIALLY_FILLED_AND_CANCELED
+    - FAILED
+    type: string
+    x-enum-comments:
+      OrderHistoryStatusCanceled: 已取消
+      OrderHistoryStatusFailed: 失败
+      OrderHistoryStatusFilled: 完全成交
+      OrderHistoryStatusPartiallyFilledAndCanceled: 部分成交后取消
+    x-enum-descriptions:
+    - 完全成交
+    - 已取消
+    - 部分成交后取消
+    - 失败
+    x-enum-varnames:
+    - OrderHistoryStatusFilled
+    - OrderHistoryStatusCanceled
+    - OrderHistoryStatusPartiallyFilledAndCanceled
+    - OrderHistoryStatusFailed
+  entity.OrderStatus:
+    enum:
+    - PENDING
+    - OPEN
+    - PARTIALLY_FILLED
+    - PENDING_CANCEL
+    - FAILED
+    type: string
+    x-enum-comments:
+      OrderStatusFailed: 处理失败
+      OrderStatusOpen: 开放中
+      OrderStatusPartiallyFilled: 部分成交
+      OrderStatusPending: 待处理
+      OrderStatusPendingCancel: 待取消
+    x-enum-descriptions:
+    - 待处理
+    - 开放中
+    - 部分成交
+    - 待取消
+    - 处理失败
+    x-enum-varnames:
+    - OrderStatusPending
+    - OrderStatusOpen
+    - OrderStatusPartiallyFilled
+    - OrderStatusPendingCancel
+    - OrderStatusFailed
+  entity.OrderType:
+    enum:
+    - BUY
+    - SELL
+    type: string
+    x-enum-comments:
+      OrderTypeBuy: 买入
+      OrderTypeSell: 卖出
+    x-enum-descriptions:
+    - 买入
+    - 卖出
+    x-enum-varnames:
+    - OrderTypeBuy
+    - OrderTypeSell
+  entity.SettlementShareStatus:
+    enum:
+    - UNSETTLED
+    - WIN
+    - LOSE
+    type: string
+    x-enum-varnames:
+    - SettlementStatusUnsettled
+    - SettlementShareStatusWin
+    - SettlementShareStatusLose
+  entity.Topic:
+    description: 话题的主表。
+    properties:
+      categoryId:
+        description: 主分类ID
+        type: integer
+      categoryPID:
+        description: 子分类ID
+        type: integer
+      categoryTree:
+        description: 分类树
+        type: string
+      children:
+        description: 子话题列表 (非数据库字段)
+        items:
+          $ref: '#/definitions/entity.Topic'
+        type: array
+      description:
+        description: 话题的详细描述
+        type: string
+      end:
+        description: 交易结束时间
+        type: string
+      hot:
+        description: 是否热点(1是/0否)
+        type: integer
+      id:
+        type: integer
+      isFavorite:
+        description: IsFavorite 标记当前用户是否收藏了此话题
+        type: boolean
+      options:
+        description: 话题包含的选项列表
+        items:
+          $ref: '#/definitions/entity.TopicOption'
+        type: array
+      parentTitle:
+        description: 父话题的标题
+        type: string
+      parentType:
+        allOf:
+        - $ref: '#/definitions/entity.TopicType'
+        description: 父话题的类型 (非数据库字段)
+      pid:
+        description: 父话题ID
+        type: integer
+      resolution:
+        description: 结果判定的官方依据说明
+        type: string
+      sort:
+        description: 排序
+        type: integer
+      start:
+        description: 交易开始时间
+        type: string
+      status:
+        allOf:
+        - $ref: '#/definitions/entity.TopicStatus'
+        description: |-
+          话题状态
+          example: OPEN
+      thumb:
+        description: 合集的封面/缩略图
+        type: string
+      title:
+        description: 话题的标题
+        type: string
+      totalShares:
+        description: 此话题的总成交股数
+        type: integer
+      totalVolume:
+        description: 此话题的总成交额
+        type: number
+      type:
+        allOf:
+        - $ref: '#/definitions/entity.TopicType'
+        description: |-
+          话题类型 (multiple:多话题, single:单话题, none:子话题)
+          example: single
+      winOptionId:
+        description: 最终胜出的选项ID
+        type: integer
+    type: object
+  entity.TopicCategory:
+    description: 定义了话题的分类信息，用于组织和展示不同类型的话题。
+    properties:
+      children:
+        description: gorm:"-" 此字段不映射到数据库
+        items:
+          $ref: '#/definitions/entity.TopicCategory'
+        type: array
+      description:
+        description: 分类的简要描述
+        type: string
+      id:
+        type: integer
+      name:
+        description: 分类名称
+        type: string
+      parentId:
+        description: 父分类ID，为0表示是根分类
+        type: integer
+      sort:
+        description: 排序值，数值越大越靠前
+        type: integer
+      status:
+        allOf:
+        - $ref: '#/definitions/entity.CategoryStatus'
+        description: |-
+          是否激活 (0: 未激活, 1: 已激活)
+          example: 1
+      style:
+        allOf:
+        - $ref: '#/definitions/entity.CategoryStyle'
+        description: |-
+          前端展示样式
+          example: DEFAULT
+    type: object
+  entity.TopicOption:
+    description: 代表一个话题下的具体可交易选项，例如“是”或“否”。
+    properties:
+      id:
+        type: integer
+      latestPrice:
+        description: |-
+          该选项的最新一笔成交价格，如果从未成交则为预设值
+          example: 0.5
+        type: number
+      marketSymbol:
+        description: 在撮合引擎中对应的唯一交易对代码
+        type: string
+      status:
+        allOf:
+        - $ref: '#/definitions/entity.OptionSettlementStatus'
+        description: |-
+          结算操作状态 (WIN: 胜出, WAITING: 待结算, LOSE: 未胜出)
+          example: WIN
+      text:
+        description: |-
+          选项的显示文字
+          example: 是
+        type: string
+      topicId:
+        description: 所属话题ID
+        type: integer
+      type:
+        allOf:
+        - $ref: '#/definitions/entity.OptionType'
+        description: |-
+          选项类型 (例如 1 代表'是', 0 代表'否')
+          example: 1
+    type: object
+  entity.TopicStatus:
+    enum:
+    - DRAFT
+    - OPEN
+    - CLOSED
+    - RESOLVING
+    - RESOLVED
+    - CANCELED
+    type: string
+    x-enum-comments:
+      TopicStatusCanceled: 已取消
+      TopicStatusClosed: 交易结束
+      TopicStatusDraft: 草稿
+      TopicStatusOpen: 开放交易
+      TopicStatusResolved: 已结算
+      TopicStatusResolving: 结算中
+    x-enum-descriptions:
+    - 草稿
+    - 开放交易
+    - 交易结束
+    - 结算中
+    - 已结算
+    - 已取消
+    x-enum-varnames:
+    - TopicStatusDraft
+    - TopicStatusOpen
+    - TopicStatusClosed
+    - TopicStatusResolving
+    - TopicStatusResolved
+    - TopicStatusCanceled
+  entity.TopicType:
+    enum:
+    - MULTIPLE
+    - SINGLE
+    - NONE
+    type: string
+    x-enum-comments:
+      TopicTypeMultiple: 合集话题
+      TopicTypeNone: 主话题
+      TopicTypeSingle: 独立话题
+    x-enum-descriptions:
+    - 合集话题
+    - 独立话题
+    - 主话题
+    x-enum-varnames:
+    - TopicTypeMultiple
+    - TopicTypeSingle
+    - TopicTypeNone
+  entity.Trade:
+    properties:
+      buyOrderId:
+        description: 买方订单ID
+        type: integer
+      buyerId:
+        description: 买方用户ID
+        type: integer
+      buyerUsername:
+        description: 买家用户名
+        type: string
+      id:
+        type: integer
+      isTakerBuy:
+        description: '是否是买方作为Taker（主动吃单）: 1-是, 0-否 (即卖方是Taker)'
+        type: boolean
+      optionId:
+        description: 话题选项ID
+        type: integer
+      price:
+        description: 成交的单价
+        type: number
+      quantity:
+        description: 本次成交的股数
+        type: integer
+      sellOrderId:
+        description: 卖方订单ID
+        type: integer
+      sellerId:
+        description: 卖方用户ID
+        type: integer
+      sellerUsername:
+        description: 卖家用户名
+        type: string
+      topicId:
+        description: 话题ID
+        type: integer
+      tradeTime:
+        description: 成交的精确时间
+        type: string
+      turnover:
+        description: 本次成交的价格
+        type: number
+    type: object
+  entity.Transaction:
+    description: 记录接入商钱包的每一笔资金变动，并追溯到触发该变动的具体用户。
+    properties:
+      accountId:
+        description: 接入商账户ID (指向partner_accounts.id)
+        type: integer
+      amount:
+        description: 变动金额
+        type: number
+      balanceAfter:
+        description: 本次变动后的余额
+        type: number
+      balanceBefore:
+        description: 本次变动前的余额
+        type: number
+      currency:
+        description: 货币单位
+        type: string
+      id:
+        type: integer
+      notes:
+        description: 备注信息
+        type: string
+      partnerId:
+        description: 接入商ID
+        type: integer
+      refId:
+        description: 关联的外部记录ID
+        type: integer
+      refType:
+        allOf:
+        - $ref: '#/definitions/entity.TransactionRefType'
+        description: 关联的外部记录类型
+      transactionType:
+        allOf:
+        - $ref: '#/definitions/entity.TransactionType'
+        description: 用于预加载账变类型的详细信息
+      triggerUserId:
+        description: 触发用户ID (指向users.id)
+        type: integer
+      triggerUserUid:
+        description: 触发用户的接入商侧UID (冗余字段，方便查询)
+        type: integer
+      triggerUserUsername:
+        description: 触发用户的用户名 (冗余字段，方便查询)
+        type: string
+      typeId:
+        description: 账变类型ID
+        type: integer
+    type: object
+  entity.TransactionIOType:
+    enum:
+    - IN
+    - OUT
+    type: string
+    x-enum-comments:
+      TransactionIOTypeIn: 收入
+      TransactionIOTypeOut: 支出
+    x-enum-descriptions:
+    - 收入
+    - 支出
+    x-enum-varnames:
+    - TransactionIOTypeIn
+    - TransactionIOTypeOut
+  entity.TransactionRefType:
+    enum:
+    - trades
+    - orders_cancel
+    - orders_freeze
+    - trades_debit
+    - trades_fee
+    - trades_credit
+    - orders_split
+    - trades_merge
+    - share_events
+    - orders
+    type: string
+    x-enum-varnames:
+    - TransactionRefTypeTrades
+    - TransactionRefTypeOrderCancel
+    - TransactionRefTypeOrderFreeze
+    - TransactionRefTypeTradesDebit
+    - TransactionRefTypeTradesFee
+    - TransactionRefTypeTradesCredit
+    - TransactionRefTypeOrderSplit
+    - TransactionRefTypeTradesMerge
+    - TransactionRefTypeShareEvents
+    - TransactionRefTypeOrders
+  entity.TransactionType:
+    properties:
+      balanceChangeType:
+        allOf:
+        - $ref: '#/definitions/entity.ChangeType'
+        description: 定义对余额的具体操作
+      code:
+        $ref: '#/definitions/entity.TransactionTypeCode'
+      description:
+        type: string
+      frozenChangeType:
+        allOf:
+        - $ref: '#/definitions/entity.ChangeType'
+        description: 定义对冻结金额的具体操作
+      id:
+        type: integer
+      name:
+        type: string
+      type:
+        $ref: '#/definitions/entity.TransactionIOType'
+    required:
+    - code
+    - name
+    - type
+    type: object
+  entity.TransactionTypeCode:
+    enum:
+    - DEPOSIT
+    - WITHDRAWAL
+    - TRADE_DEBIT
+    - TRADE_CREDIT
+    - TRADE_FEE
+    - TRADE_FREEZE
+    - TRADE_UNFREEZE
+    - SETTLE_CREDIT
+    - SPLIT_DEBIT
+    - MERGE_CREDIT
+    type: string
+    x-enum-comments:
+      TransactionTypeCodeDeposit: 用户充值
+      TransactionTypeCodeMergeCredit: 合并支出
+      TransactionTypeCodeSettleCredit: 结算收入 (盈利)
+      TransactionTypeCodeSplitDebit: 分拆支出
+      TransactionTypeCodeTradeCredit: 交易收入 (卖出)
+      TransactionTypeCodeTradeDebit: 交易支出 (买入)
+      TransactionTypeCodeTradeFee: 交易手续费
+      TransactionTypeCodeTradeFreeze: 交易冻结
+      TransactionTypeCodeTradeUnfreeze: 交易解冻
+      TransactionTypeCodeWithdrawal: 用户提现
+    x-enum-descriptions:
+    - 用户充值
+    - 用户提现
+    - 交易支出 (买入)
+    - 交易收入 (卖出)
+    - 交易手续费
+    - 交易冻结
+    - 交易解冻
+    - 结算收入 (盈利)
+    - 分拆支出
+    - 合并支出
+    x-enum-varnames:
+    - TransactionTypeCodeDeposit
+    - TransactionTypeCodeWithdrawal
+    - TransactionTypeCodeTradeDebit
+    - TransactionTypeCodeTradeCredit
+    - TransactionTypeCodeTradeFee
+    - TransactionTypeCodeTradeFreeze
+    - TransactionTypeCodeTradeUnfreeze
+    - TransactionTypeCodeSettleCredit
+    - TransactionTypeCodeSplitDebit
+    - TransactionTypeCodeMergeCredit
+  entity.UserShare:
+    properties:
+      avgBuyPrice:
+        type: number
+      frozenQuantity:
+        minimum: 0
+        type: integer
+      id:
+        type: integer
+      optionId:
+        type: integer
+      partnerId:
+        type: integer
+      profit:
+        type: number
+      quantity:
+        minimum: 0
+        type: integer
+      settlementStatus:
+        $ref: '#/definitions/entity.SettlementShareStatus'
+      topicId:
+        type: integer
+      uid:
+        type: integer
+      userId:
+        type: integer
+      username:
+        type: string
+      version:
+        minimum: 0
+        type: integer
+    required:
+    - avgBuyPrice
+    - optionId
+    - partnerId
+    - topicId
+    - uid
+    - userId
+    - username
+    type: object
+  handler.CancelOrderReq:
+    properties:
+      orderId:
+        description: 需要取消的订单ID
+        example: 12345
+        type: integer
+    required:
+    - orderId
+    type: object
+  handler.CreateOrderReq:
+    properties:
+      category:
+        allOf:
+        - $ref: '#/definitions/entity.OrderCategory'
+        description: '订单类型: LIMIT(限价) 或 MARKET(市价)'
+        enum:
+        - LIMIT
+        - MARKET
+        example: LIMIT
+      optionId:
+        description: 目标话题选项的ID
+        example: 201
+        type: integer
+      orderType:
+        description: '订单方向: BUY 或 SELL'
+        enum:
+        - BUY
+        - SELL
+        example: BUY
+        type: string
+      price:
+        description: '--- 以下为可选字段 ---'
+        example: 0.75
+        type: number
+      quantity:
+        description: 委托股数
+        example: 100
+        type: number
+      requestId:
+        description: 幂等性请求ID，由调用方生成并确保唯一
+        example: REQ-USER1-1662109800
+        type: string
+      topicId:
+        description: 目标话题的ID
+        example: 101
+        type: integer
+      total:
+        description: 市价买单 (MARKET BUY) 建议填写：最大成交总额
+        example: 75
+        type: number
+    required:
+    - category
+    - optionId
+    - orderType
+    - quantity
+    - requestId
+    - topicId
+    type: object
+  handler.FavoriteActionReq:
+    properties:
+      topicId:
+        description: 目标话题的ID
+        example: 101
+        type: integer
+    required:
+    - topicId
+    type: object
+  handler.KlineReq:
+    properties:
+      endTime:
+        description: 结束时间戳 (秒)
+        example: 1662196200
+        type: integer
+      limit:
+        description: 数量限制，默认500
+        example: 500
+        type: integer
+      period:
+        description: K线周期
+        enum:
+        - 1m
+        - 5m
+        - 15m
+        - 1h
+        - 2h
+        - 4h
+        - 6h
+        - 1d
+        example: 1h
+        type: string
+      startTime:
+        description: 开始时间戳 (秒)
+        example: 1662109800
+        type: integer
+      topicId:
+        description: 话题ID (与topicOptionIds二选一)
+        example: 101
+        type: integer
+      topicOptionIds:
+        description: 话题选项ID数组 (与topicId二选一)
+        example:
+        - 201
+        - 202
+        items:
+          type: integer
+        type: array
+    required:
+    - period
+    type: object
+  handler.ListHistoryOrdersReq:
+    properties:
+      endTime:
+        description: 筛选时间范围的结束 (按创建时间)
+        example: "2025-01-02 23:59:59"
+        type: string
+      orderType:
+        allOf:
+        - $ref: '#/definitions/entity.OrderType'
+        description: '筛选订单方向: ''BUY'' 或 ''SELL'''
+        example: BUY
+      page:
+        minimum: 1
+        type: integer
+      pageSize:
+        maximum: 100
+        minimum: 1
+        type: integer
+      startTime:
+        description: 筛选时间范围的开始 (按创建时间)
+        example: "2025-01-01 00:00:00"
+        type: string
+    type: object
+  handler.ListHoldersReq:
+    properties:
+      optionId:
+        description: 话题选项ID
+        example: 201
+        type: integer
+      page:
+        minimum: 1
+        type: integer
+      pageSize:
+        maximum: 100
+        minimum: 1
+        type: integer
+    required:
+    - optionId
+    type: object
+  handler.ListOpenOrdersReq:
+    properties:
+      endTime:
+        description: 筛选时间范围的结束 (按创建时间)
+        type: string
+      optionID:
+        description: 按照选项ID筛选
+        example: 1
+        type: integer
+      orderType:
+        allOf:
+        - $ref: '#/definitions/entity.OrderType'
+        description: '筛选订单方向: ''BUY'' 或 ''SELL'''
+        example: BUY
+      page:
+        minimum: 1
+        type: integer
+      pageSize:
+        maximum: 100
+        minimum: 1
+        type: integer
+      startTime:
+        description: 筛选时间范围的开始 (按创建时间)
+        type: string
+      topicID:
+        description: 按话题ID筛选
+        example: 1
+        type: integer
+    type: object
+  handler.ListParentsReq:
+    properties:
+      categoryId:
+        description: 按分类ID筛选
+        example: 1
+        type: integer
+      title:
+        description: 按父话题标题模糊搜索
+        example: 赛事
+        type: string
+    type: object
+  handler.PartnerBalanceReq:
+    properties:
+      amount:
+        description: 操作金额，使用字符串保证精度
+        example: "1000.50"
+        type: string
+      notes:
+        description: 操作备注，将记录在流水中
+        example: 运营活动奖励
+        type: string
+      partnerId:
+        description: 目标接入商的ID
+        example: 1
+        type: integer
+      requestId:
+        description: 调用方生成的唯一请求ID，用于幂等性控制
+        example: REQ-20250902-1
+        type: string
+    required:
+    - amount
+    - notes
+    - partnerId
+    - requestId
+    type: object
+  handler.TopicListReq:
+    properties:
+      categoryId:
+        description: 按分类ID筛选
+        example: 1
+        type: integer
+      isFavorite:
+        description: 是否收藏
+        example: true
+        type: boolean
+      pTopicName:
+        description: 按父话题标题模糊搜索
+        example: 美国国会
+        type: string
+      page:
+        minimum: 1
+        type: integer
+      pageSize:
+        maximum: 100
+        minimum: 1
+        type: integer
+      pid:
+        description: 按父话题一级TAB ID筛选
+        example: 10
+        type: integer
+      sortBy:
+        description: '排序字段, 例如: total_volume desc, end asc'
+        example: total_volume desc
+        type: string
+    type: object
+  handler.TopicOpenOrdersReq:
+    properties:
+      optionId:
+        description: '[可选] 按选项ID筛选'
+        type: integer
+      orderType:
+        allOf:
+        - $ref: '#/definitions/entity.OrderType'
+        description: '[可选] 按订单方向筛选'
+        enum:
+        - BUY
+        - SELL
+      page:
+        minimum: 1
+        type: integer
+      pageSize:
+        maximum: 100
+        minimum: 1
+        type: integer
+      topicId:
+        description: '[可选] 按话题ID筛选'
+        type: integer
+    type: object
+  handler.TopicViewReq:
+    properties:
+      topicId:
+        description: 话题的唯一ID
+        example: 101
+        type: integer
+    required:
+    - topicId
+    type: object
+  handler.TotalAssetsResponse:
+    properties:
+      totalAssets:
+        description: 格式化为字符串的总资产
+        type: string
+    type: object
+  handler.TransactionListReq:
+    properties:
+      endDate:
+        description: 结束日期, ISO 8601 格式
+        example: "2025-09-15T23:59:59Z"
+        type: string
+      page:
+        minimum: 1
+        type: integer
+      pageSize:
+        maximum: 100
+        minimum: 1
+        type: integer
+      startDate:
+        description: 开始日期, ISO 8601 格式 "2025-09-15T00:00:00Z"
+        example: "2025-09-15T00:00:00Z"
+        type: string
+      typeIds:
+        description: 筛选账变类型ID数组，例如 [1, 3, 5]
+        example:
+        - 1
+        - 3
+        items:
+          type: integer
+        type: array
+    type: object
+  handler.getHoldingReq:
+    properties:
+      optionId:
+        description: 话题选项的唯一ID
+        example: 201
+        type: integer
+    required:
+    - optionId
+    type: object
+  handler.listHoldingsReq:
+    properties:
+      optionId:
+        description: '[可选] 按话题选项ID进行筛选'
+        example: 201
+        type: integer
+      page:
+        minimum: 1
+        type: integer
+      pageSize:
+        maximum: 100
+        minimum: 1
+        type: integer
+    type: object
+  response.PageResult:
+    properties:
+      list:
+        description: 列表数据
+      page:
+        description: 当前页码
+        type: integer
+      pageSize:
+        description: 每页数量
+        type: integer
+      total:
+        description: 总记录数
+        type: integer
+      totalPages:
+        description: 总页数
+        type: integer
+    type: object
+  response.Response:
+    properties:
+      code:
+        description: 自定义业务码 (0表示成功)
+        type: integer
+      data:
+        description: 数据负载
+      message:
+        description: 提示信息
+        type: string
+      requestID:
+        description: 如果为空则不显示
+        type: string
+    type: object
+  service.HolderDetailDTO:
+    properties:
+      currentValue:
+        description: 当前价值
+        type: string
+      holdingPercentage:
+        description: 持有百分比 "8.52%"
+        type: string
+      totalHolding:
+        description: 持股数
+        type: integer
+      userId:
+        description: 用户ID
+        type: integer
+      username:
+        description: 用户名
+        type: string
+    type: object
+  service.HoldingDetailDTO:
+    properties:
+      avgBuyPrice:
+        type: number
+      frozenQuantity:
+        minimum: 0
+        type: integer
+      holdingPercentage:
+        type: string
+      id:
+        type: integer
+      optionId:
+        type: integer
+      optionText:
+        type: string
+      partnerId:
+        type: integer
+      profit:
+        type: number
+      quantity:
+        minimum: 0
+        type: integer
+      settlementStatus:
+        $ref: '#/definitions/entity.SettlementShareStatus'
+      topicId:
+        type: integer
+      topicTitle:
+        type: string
+      uid:
+        type: integer
+      userId:
+        type: integer
+      username:
+        type: string
+      version:
+        minimum: 0
+        type: integer
+    required:
+    - avgBuyPrice
+    - optionId
+    - partnerId
+    - topicId
+    - uid
+    - userId
+    - username
+    type: object
+  service.ParentTopicDTO:
+    properties:
+      id:
+        type: integer
+      title:
+        type: string
+    type: object
+  service.PendingOrderInfo:
+    properties:
+      consumer:
+        type: string
+      idleTime:
+        type: integer
+      messageId:
+        type: string
+      orderId:
+        type: integer
+      requestId:
+        type: string
+      retryCount:
+        type: integer
+    type: object
+  service.S2SRequest:
+    properties:
+      apiKey:
+        type: string
+      data:
+        type: string
+    required:
+    - apiKey
+    - data
+    type: object
+  service.TopicOpenOrdersResp:
+    properties:
+      bestBuyPrice:
+        description: 最优买价 (买单最高价)
+        type: number
+      bestSellPrice:
+        description: 最优卖价 (卖单最低价)
+        type: number
+      latestPrice:
+        description: 最新成交价
+        example: 0.66
+        type: number
+      list:
+        description: 列表数据
+      page:
+        description: 当前页码
+        type: integer
+      pageSize:
+        description: 每页数量
+        type: integer
+      total:
+        description: 总记录数
+        type: integer
+      totalPages:
+        description: 总页数
+        type: integer
+      totalQuantity:
+        description: 市面最大交易总股数
+        example: 10
+        type: integer
+    type: object
+host: bet-server.hashrace.dev
+info:
+  contact:
+    email: support@example.com
+    name: API Support
+    url: http://www.example.com/support
+  description: |-
+    一个为预测市场打造的高性能、多租户交易 API 中心。
+    This is the API documentation for the Bet Server project.
+  license:
+    name: MIT License
+    url: https://opensource.org/licenses/MIT
+  title: Bet Server API
+  version: "1.0"
+paths:
+  /:
+    get:
+      description: 返回200状态码，用于基本的健康检查
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+      summary: 根路径健康检查
+      tags:
+      - 系统监控 (System)
+  /api/admin/partner/credit:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        为指定的接入商账户增加余额。此为高权限接口，需由管理员调用。
+        接口通过 `requestId` 支持幂等性，重复的请求不会造成重复上分。
+      parameters:
+      - description: 上分请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.PartnerBalanceReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，返回该笔账变流水的ID
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  properties:
+                    transactionId:
+                      format: int64
+                      type: integer
+                  type: object
+              type: object
+        "400":
+          description: 参数校验失败或金额无效
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误（例如数据库操作失败）
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 后台上分 (Admin Credit)
+      tags:
+      - 后台管理 (Admin)
+  /api/admin/partner/debit:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        为指定的接入商账户扣除余额。会检查余额是否充足。此为高权限接口，需由管理员调用。
+        接口通过 `requestId` 支持幂等性。
+      parameters:
+      - description: 下分请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.PartnerBalanceReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，返回该笔账变流水的ID
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  properties:
+                    transactionId:
+                      format: int64
+                      type: integer
+                  type: object
+              type: object
+        "400":
+          description: 参数校验失败、金额无效或余额不足
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误（例如数据库操作失败）
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 后台下分 (Admin Debit)
+      tags:
+      - 后台管理 (Admin)
+  /api/admin/queue/list:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        一个管理端接口，用于查看当前订单处理队列中所有处于“待处理”（Pending）状态的消息。
+        这对于诊断卡单或处理失败的订单非常有用。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/service.PendingOrderInfo'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: 获取队列中待处理的订单
+      tags:
+      - 后台管理 (Admin)
+  /api/admin/trigger/create-topics:
+    post:
+      description: 立即执行一次“从模板创建新话题”的业务逻辑，用于调试或手动上新。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功触发
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "500":
+          description: 执行失败
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: '[手动触发] 从模板创建话题'
+      tags:
+      - 后台管理 (Admin)
+  /api/admin/trigger/resolve-topics:
+    post:
+      description: 立即执行一次“结算已关闭话题”的业务逻辑，用于手动结算或重试失败的结算。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功触发
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "500":
+          description: 执行失败
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: '[手动触发] 结算已关闭的话题'
+      tags:
+      - 后台管理 (Admin)
+  /api/order/cancel:
+    post:
+      consumes:
+      - application/json
+      description: 取消一个处于“开放中”(`OPEN`)或“部分成交”(`PARTIALLY_FILLED`)状态的订单。
+      parameters:
+      - description: 要取消的订单ID
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CancelOrderReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，data字段为空对象
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: object
+              type: object
+        "400":
+          description: 参数校验失败或订单无法被取消
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 取消订单 (需认证)
+      tags:
+      - 订单 (Order)
+  /api/order/create:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        提交一个买入或卖出订单到市场。
+        该接口采用异步处理模式，订单会先以 "PENDING" 状态入库，然后由后台撮合引擎处理。
+
+        **订单类型说明:**
+        - **LIMIT (限价单):** 必须提供 `price` 字段。
+        - **MARKET (市价单):** `price` 字段会被忽略。
+      parameters:
+      - description: 订单请求信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.CreateOrderReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，返回已创建订单的ID
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  properties:
+                    orderId:
+                      format: int64
+                      type: integer
+                  type: object
+              type: object
+        "400":
+          description: 参数校验失败或业务逻辑错误（如余额不足）
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建新订单 (需认证)
+      tags:
+      - 订单 (Order)
+  /api/order/list/history:
+    post:
+      consumes:
+      - application/json
+      description: 分页获取当前用户已完成（成交、取消）的订单记录，支持按类型和时间筛选。
+      parameters:
+      - description: 分页及筛选参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.ListHistoryOrdersReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/entity.OrderHistory'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: 获取历史订单 (需认证)
+      tags:
+      - 订单 (Order)
+  /api/order/list/open:
+    post:
+      consumes:
+      - application/json
+      description: 分页获取当前用户处于“开放中”或“部分成交”状态的订单，支持按类型和时间筛选。
+      parameters:
+      - description: 分页及筛选参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.ListOpenOrdersReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/entity.Order'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: 获取当前委托 (需认证)
+      tags:
+      - 订单 (Order)
+  /api/partner/auth:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        提供给接入商进行服务端到服务端的安全认证。接入商需上送 apiKey 和 AES-GCM 加密的 data 荷载。认证成功后，返回加密的荷载，解密后可获得 JWT Token。
+
+        **加密Data荷载内部JSON结构:**
+        `{`
+        `  "uid": "12345678",              // 接入商侧的用户ID`
+        `  "username": "partner_user_001", // 接入商侧的用户名`
+        `  "nickname": "测试用户",           // (可选) 用户昵称`
+        `  "avatar": "http://...",         // (可选) 用户头像`
+        `  "timestamp": 1672531200,        // Unix时间戳`
+        `  "nonce": "unique-string-abcde"  // 唯一随机字符串`
+        `}`
+
+        **成功响应解密后JSON结构:**
+        `{`
+        `  "token": "eyJ...",`
+        `  "expiresAt": 1672617600,`
+        `  "userId": 1001`
+        `}`
+      parameters:
+      - description: S2S请求体
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/service.S2SRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，data字段为加密后的响应内容
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "400":
+          description: 请求格式错误、解密失败、重放攻击或业务逻辑错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: S2S 认证接口 (S2S Auth)
+      tags:
+      - S2S - 接入商接口 (Partner)
+  /api/partner/order/cancel:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        提供给接入商进行服务端到服务端的安全消单。交互方式同 /v1/partner/auth。
+
+        **加密Data荷载内部JSON结构:**
+        `{`
+        `  "uid": 12345678,`
+        `  "orderId": 123,`
+        `  "timestamp": 1672531200,`
+        `  "nonce": "unique-string-klmno"`
+        `}`
+
+        **成功响应解密后JSON结构:**
+        `{`
+        `  "success": true,`
+        `  "message": "订单取消成功"`
+        `}`
+      parameters:
+      - description: S2S 取消订单请求体
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/service.S2SRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，data字段为加密后的取消结果
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "400":
+          description: 请求格式错误、解密失败、重放攻击或业务逻辑错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: S2S 取消订单接口 (S2S Cancel Order)
+      tags:
+      - S2S - 接入商接口 (Partner)
+  /api/partner/order/confirm:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        提供给接入商进行服务端到服务端的安全确认订单。交互方式同 /v1/partner/auth。
+
+        **加密Data荷载内部JSON结构:**
+        `{`
+        `  "uid": 12345678,`
+        `  "orderId": 123,`
+        `  "timestamp": 1672531200,`
+        `  "nonce": "unique-string-klmno"`
+        `}`
+
+        **成功响应解密后JSON结构:**
+        `{`
+        `  "success": true,`
+        `  "message": "订单取消成功"`
+        `}`
+      parameters:
+      - description: S2S 确认订单请求体
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/service.S2SRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，data字段为加密后的取消结果
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "400":
+          description: 请求格式错误、解密失败、重放攻击或业务逻辑错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: S2S 确认订单接口 (S2S Confirm Order)
+      tags:
+      - S2S - 接入商接口 (Partner)
+  /api/partner/order/create:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        提供给接入商进行服务端到服务端的安全下单。交互方式同 /v1/partner/auth。
+
+        **加密Data荷载内部JSON结构:**
+        `{`
+        `  "uid": 12345678,`
+        `  "topicId": 104,`
+        `  "optionId": 1,`
+        `  "orderType": "BUY",`
+        `  "category": "LIMIT",         // 新增: "LIMIT" 或 "MARKET"`
+        `  "quantity": "200",           // 原 amount, 表示股数`
+        `  "price": "0.6",              // 限价单需要`
+        `  "total": "120",              // 市价买入时可选`
+        `  "requestId": "partner-order-id-001",`
+        `  "timestamp": 1672531200,`
+        `  "nonce": "unique-string-fghij"`
+        `}`
+
+        **成功响应解密后JSON结构:**
+        `{`
+        `  "orderId": 123,`
+        `  "status": "PENDING",         // 初始状态为 PENDING`
+        `  "createdAt": "2025-09-02T22:53:20Z"`
+        `}`
+      parameters:
+      - description: S2S 创建订单请求体
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/service.S2SRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，data字段为加密后的订单创建结果
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "400":
+          description: 请求格式错误、解密失败、重放攻击或业务逻辑错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: S2S 创建订单接口 (S2S Create Order)
+      tags:
+      - S2S - 接入商接口 (Partner)
+  /api/partner/share/merge:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        提供给接入商进行服务端到服务端的安全份额合并 (1 YES + 1 NO -> 1 Token)。
+
+        **加密Data荷载内部JSON结构:**
+        `{`
+        `  "uid": 12345678,`
+        `  "topicId": 104,`
+        `  "quantity": "300",           // 合并数量`
+        `  "requestId": "partner-merge-id-001",`
+        `  "timestamp": 1672531200,`
+        `  "nonce": "unique-string-vwxyz"`
+        `}`
+
+        **成功响应解密后JSON结构:**
+        `{`
+        `  "success": true,`
+        `  "shareEventId": 46,`
+        `  "quantity": 300,`
+        `  "amount": "300",`
+        `  "message": "合并成功"`
+        `}`
+      parameters:
+      - description: S2S 合并份额请求体
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/service.S2SRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，data字段为加密后的合并结果
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "400":
+          description: 请求格式错误、解密失败、重放攻击或业务逻辑错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: S2S 合并份额接口 (S2S Merge Shares)
+      tags:
+      - S2S - 接入商接口 (Partner)
+  /api/partner/share/split:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        提供给接入商进行服务端到服务端的安全份额拆分 (1 Token -> 1 YES + 1 NO)。
+
+        **加密Data荷载内部JSON结构:**
+        `{`
+        `  "uid": 12345678,`
+        `  "topicId": 104,`
+        `  "quantity": "500",           // 拆分数量`
+        `  "requestId": "partner-split-id-001",`
+        `  "timestamp": 1672531200,`
+        `  "nonce": "unique-string-abcde"`
+        `}`
+
+        **成功响应解密后JSON结构:**
+        `{`
+        `  "success": true,`
+        `  "shareEventId": 45,`
+        `  "quantity": 500,`
+        `  "message": "拆分成功"`
+        `}`
+      parameters:
+      - description: S2S 拆分份额请求体
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/service.S2SRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，data字段为加密后的拆分结果
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "400":
+          description: 请求格式错误、解密失败、重放攻击或业务逻辑错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: S2S 拆分份额接口 (S2S Split Shares)
+      tags:
+      - S2S - 接入商接口 (Partner)
+  /api/topic/categories:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        获取所有状态为启用的话题分类。数据以树状结构返回，子分类会被置于其父分类的 `children` 字段中。
+
+        **返回范例:**
+        ```json
+        {
+        "requestID": "d4846ab4-b595-4e96-8993-1a5b7dc5679d",
+        "code": 200,
+        "message": "success",
+        "data": [
+        {
+        "id": 1,
+        "parentId": 0,
+        "name": "政治",
+        "description": "<p>是否是凤飞飞俄方</p>",
+        "sort": 8,
+        "status": 1,
+        "style": "DEFAULT",
+        "children": [
+        {
+        "id": 4,
+        "parentId": 1,
+        "name": "关税战",
+        "description": "<p>是否是凤飞飞俄方</p>",
+        "sort": 8,
+        "status": 1,
+        "style": "DEFAULT"
+        },
+        {
+        "id": 5,
+        "parentId": 1,
+        "name": "俄乌冲突",
+        "description": "<p>是否是凤飞飞俄方</p>",
+        "sort": 9,
+        "status": 1,
+        "style": "DEFAULT"
+        }
+        ]
+        },
+        {
+        "id": 2,
+        "parentId": 0,
+        "name": "科技",
+        "sort": 20,
+        "status": 1,
+        "style": "HIGHLIGHT"
+        },
+        {
+        "id": 3,
+        "parentId": 0,
+        "name": "体育",
+        "sort": 30,
+        "status": 1,
+        "style": "CARD"
+        }
+        ]
+        }
+        ```
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，返回树状结构的分类列表
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/entity.TopicCategory'
+                  type: array
+              type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 获取话题分类列表
+      tags:
+      - 话题 (Topic)
+  /api/topic/favorite/add:
+    post:
+      consumes:
+      - application/json
+      description: 将指定的话题添加到当前用户的收藏列表中。如果话题已收藏，操作仍然会成功返回，不会重复添加。
+      parameters:
+      - description: 请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.FavoriteActionReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "400":
+          description: 参数校验失败
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 用户未授权
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 收藏话题
+      tags:
+      - 话题收藏 (Topic Favorite)
+  /api/topic/favorite/remove:
+    post:
+      consumes:
+      - application/json
+      description: 将指定的话题从当前用户的收藏列表中移除。
+      parameters:
+      - description: 请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.FavoriteActionReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "400":
+          description: 参数校验失败
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 用户未授权
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 取消收藏话题
+      tags:
+      - 话题收藏 (Topic Favorite)
+  /api/topic/holders:
+    post:
+      consumes:
+      - application/json
+      description: 根据话题选项ID，分页获取其所有持有者信息及持股比例。
+      parameters:
+      - description: 请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.ListHoldersReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/service.HolderDetailDTO'
+                        type: array
+                    type: object
+              type: object
+        "400":
+          description: 参数校验失败
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 获取话题选项的持有者列表
+      tags:
+      - 话题 (Topic)
+  /api/topic/kline:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        高效获取一个或多个话题选项在指定周期内的K线（蜡烛图）数据。
+
+        **请求说明:**
+        - `topicId` 和 `topicOptionIds` 至少需要提供一个。如果提供了 `topicId`，则会返回该话题下所有选项的K线数据。
+        - 支持的K线周期 `period` 包括: `1m`, `5m`, `15m`, `1h`, `2h`, `4h`, `6h`, `1d`。
+
+        **响应结构:**
+        - 响应体 `data` 是一个 Map，其中 `key` 为话题选项ID (`topicOptionId`) 的字符串，`value` 为对应的K线数据数组。
+        - 每条K线数据是一个包含6个元素的数组: `[Unix时间戳 (秒), "开盘价", "最高价", "最低价", "收盘价", "成交量"]`。
+        - **注意**：为保证精度，所有价格和成交量均以**字符串**形式返回。
+
+        **返回示例:**
+        ```json
+        {
+        "requestID": "f1b2c3d4...",
+        "code": 200,
+        "message": "success",
+        "data": {
+        "201": [
+        [1662109800, "0.55", "0.58", "0.54", "0.57", "1200.50"],
+        [1662113400, "0.57", "0.60", "0.56", "0.59", "1500.00"]
+        ],
+        "202": [
+        [1662109800, "0.45", "0.46", "0.42", "0.43", "1150.75"],
+        [1662113400, "0.43", "0.44", "0.40", "0.41", "1450.25"]
+        ]
+        }
+        }
+        ```
+      parameters:
+      - description: 请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.KlineReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应，详细结构请参考接口描述中的示例
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  additionalProperties:
+                    items:
+                      items: {}
+                      type: array
+                    type: array
+                  type: object
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 获取K线数据 (OHLCV)
+      tags:
+      - 话题 (Topic)
+  /api/topic/list:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        根据提供的筛选条件，分页获取话题列表。
+
+        **返回示例:**
+        ```json
+        {
+        "requestID": "cc8b9435-1be2-48ca-bb8a-b77825da60e9",
+        "code": 200,
+        "message": "success",
+        "data": {
+        "list": [
+        {
+        "id": 202,
+        "pid": 0,
+        "categoryId": 4,
+        "categoryPID": 1,
+        "categoryTree": "/1/4",
+        "hot": 0,
+        "title": "明天10月07日会吹台风吗？",
+        "status": "OPEN",
+        "type": "MULTIPLE",
+        "isFavorite": false,
+        "start": 1759825296,
+        "end": 1759911696,
+        "totalVolume": 0,
+        "totalShares": 0,
+        "options": [],
+        "children": [
+        {
+        "id": 203,
+        "pid": 202,
+        "title": "明天10月07日中午12点前吹台风",
+        "type": "NONE",
+        "options": [
+        { "id": 112, "type": 0, "text": "否", "latestPrice": "0.5" },
+        { "id": 111, "type": 1, "text": "是", "latestPrice": "0.5" }
+        ]
+        }
+        ]
+        },
+        {
+        "id": 205,
+        "pid": 0,
+        "categoryId": 5,
+        "categoryPID": 1,
+        "categoryTree": "/1/5",
+        "hot": 0,
+        "title": "明天10月07日会下雨吗？",
+        "type": "SINGLE",
+        "isFavorite": false,
+        "start": 1759825296,
+        "end": 1759911696,
+        "totalVolume": 0,
+        "totalShares": 0,
+        "options": [
+        { "id": 116, "type": 0, "text": "否", "latestPrice": "0.5" },
+        { "id": 115, "type": 1, "text": "是", "latestPrice": "0.5" }
+        ]
+        }
+        ],
+        "total": 2,
+        "page": 1,
+        "pageSize": 10,
+        "totalPages": 1
+        }
+        }
+        ```
+      parameters:
+      - description: 请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.TopicListReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/entity.Topic'
+                        type: array
+                    type: object
+              type: object
+        "400":
+          description: 参数校验失败
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 获取话题列表
+      tags:
+      - 话题 (Topic)
+  /api/topic/list-hot:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        根据提供的筛选条件，分页获取话题列表。
+
+        **返回示例:**
+        ```json
+        {
+        "requestID": "cc8b9435-1be2-48ca-bb8a-b77825da60e9",
+        "code": 200,
+        "message": "success",
+        "data": {
+        "list": [
+        {
+        "id": 202,
+        "pid": 0,
+        "categoryId": 4,
+        "categoryPID": 1,
+        "categoryTree": "/1/4",
+        "hot": 0,
+        "title": "明天10月07日会吹台风吗？",
+        "status": "OPEN",
+        "type": "MULTIPLE",
+        "isFavorite": false,
+        "start": 1759825296,
+        "end": 1759911696,
+        "totalVolume": 0,
+        "totalShares": 0,
+        "options": [],
+        "children": [
+        {
+        "id": 203,
+        "pid": 202,
+        "title": "明天10月07日中午12点前吹台风",
+        "type": "NONE",
+        "options": [
+        { "id": 112, "type": 0, "text": "否", "latestPrice": "0.5" },
+        { "id": 111, "type": 1, "text": "是", "latestPrice": "0.5" }
+        ]
+        }
+        ]
+        },
+        {
+        "id": 205,
+        "pid": 0,
+        "categoryId": 5,
+        "categoryPID": 1,
+        "categoryTree": "/1/5",
+        "hot": 0,
+        "title": "明天10月07日会下雨吗？",
+        "type": "SINGLE",
+        "isFavorite": false,
+        "start": 1759825296,
+        "end": 1759911696,
+        "totalVolume": 0,
+        "totalShares": 0,
+        "options": [
+        { "id": 116, "type": 0, "text": "否", "latestPrice": "0.5" },
+        { "id": 115, "type": 1, "text": "是", "latestPrice": "0.5" }
+        ]
+        }
+        ],
+        "total": 2,
+        "page": 1,
+        "pageSize": 10,
+        "totalPages": 1
+        }
+        }
+        ```
+      parameters:
+      - description: 请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.TopicListReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/entity.Topic'
+                        type: array
+                    type: object
+              type: object
+        "400":
+          description: 参数校验失败
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 获取热点话题列表
+      tags:
+      - 话题 (Topic)
+  /api/topic/list-new:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        根据提供的筛选条件，分页获取话题列表。
+
+        **返回示例:**
+        ```json
+        {
+        "requestID": "cc8b9435-1be2-48ca-bb8a-b77825da60e9",
+        "code": 200,
+        "message": "success",
+        "data": {
+        "list": [
+        {
+        "id": 202,
+        "pid": 0,
+        "categoryId": 4,
+        "categoryPID": 1,
+        "categoryTree": "/1/4",
+        "hot": 0,
+        "title": "明天10月07日会吹台风吗？",
+        "status": "OPEN",
+        "type": "MULTIPLE",
+        "isFavorite": false,
+        "start": 1759825296,
+        "end": 1759911696,
+        "totalVolume": 0,
+        "totalShares": 0,
+        "options": [],
+        "children": [
+        {
+        "id": 203,
+        "pid": 202,
+        "title": "明天10月07日中午12点前吹台风",
+        "type": "NONE",
+        "options": [
+        { "id": 112, "type": 0, "text": "否", "latestPrice": "0.5" },
+        { "id": 111, "type": 1, "text": "是", "latestPrice": "0.5" }
+        ]
+        }
+        ]
+        },
+        {
+        "id": 205,
+        "pid": 0,
+        "categoryId": 5,
+        "categoryPID": 1,
+        "categoryTree": "/1/5",
+        "hot": 0,
+        "title": "明天10月07日会下雨吗？",
+        "type": "SINGLE",
+        "isFavorite": false,
+        "start": 1759825296,
+        "end": 1759911696,
+        "totalVolume": 0,
+        "totalShares": 0,
+        "options": [
+        { "id": 116, "type": 0, "text": "否", "latestPrice": "0.5" },
+        { "id": 115, "type": 1, "text": "是", "latestPrice": "0.5" }
+        ]
+        }
+        ],
+        "total": 2,
+        "page": 1,
+        "pageSize": 10,
+        "totalPages": 1
+        }
+        }
+        ```
+      parameters:
+      - description: 请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.TopicListReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/entity.Topic'
+                        type: array
+                    type: object
+              type: object
+        "400":
+          description: 参数校验失败
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 获取新的话题列表
+      tags:
+      - 话题 (Topic)
+  /api/topic/open-orders:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        根据筛选条件，分页获取市场上所有未完成的订单（挂单），并返回当前条件下的最优买卖价格。此接口为公开数据，无需认证。
+
+        **返回示例:**
+        ```json
+        {
+        "requestID": "11b96685-a814-4f19-95d2-06d1cd4ab943",
+        "code": 200,
+        "message": "success",
+        "data": {
+        "list": [
+        {
+        "id": 1002,
+        "userId": 8002,
+        "topicId": 148,
+        "optionId": 37,
+        "orderType": "SELL",
+        "category": "LIMIT",
+        "price": 0.68,
+        "totalQuantity": 100,
+        "filledQuantity": 0,
+        "unfilledQuantity": 100,
+        "status": "OPEN"
+        },
+        {
+        "id": 1001,
+        "userId": 8001,
+        "topicId": 148,
+        "optionId": 37,
+        "orderType": "BUY",
+        "category": "LIMIT",
+        "price": 0.65,
+        "totalQuantity": 50,
+        "filledQuantity": 0,
+        "unfilledQuantity": 50,
+        "status": "OPEN"
+        }
+        ],
+        "total": 20,
+        "page": 1,
+        "pageSize": 10,
+        "totalPages": 2,
+        "bestBuyPrice": "0.65",
+        "bestSellPrice": "0.68"
+        "latestPrice": "0.46"
+        }
+        }
+        ```
+      parameters:
+      - description: 请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.TopicOpenOrdersReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/service.TopicOpenOrdersResp'
+              type: object
+        "400":
+          description: 参数校验失败
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 获取话题的公开委托列表
+      tags:
+      - 话题 (Topic)
+  /api/topic/parents:
+    post:
+      description: 获取指定主分类下的所有父话题，用于前端二级筛选菜单。
+      parameters:
+      - description: 请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.ListParentsReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/service.ParentTopicDTO'
+                  type: array
+              type: object
+        "400":
+          description: 参数校验失败
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 获取父话题筛选列表（已弃用）
+      tags:
+      - 话题 (Topic)
+  /api/topic/view:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        根据话题ID返回其详细信息。
+        - 如果是 **MULTIPLE** 类型的话题，会返回父话题的完整结构，并在 `children` 字段中包含其下所有的子话题列表。
+        - 如果是 **SINGLE** 类型的话题，则直接返回该话题信息，并包含其自身的 `options` 字段。
+        ---
+        **返回范例 (多话题 MULTIPLE):**
+        ```json
+        {
+        "requestID": "3ba538e4-2b0b-42b5-8e1d-b4e3230d69d6",
+        "code": 200,
+        "message": "success",
+        "data": {
+        "id": 202,
+        "pid": 0,
+        "type": "MULTIPLE",
+        "title": "明天10月07日会吹台风吗？",
+        "options": null,
+        "children": [
+        {
+        "id": 203,
+        "pid": 202,
+        "parentType": "MULTIPLE",
+        "title": "明天10月07日中午12点前吹台风",
+        "type": "NONE",
+        "options": [
+        { "id": 112, "topicId": 203, "type": 0, "text": "否", "latestPrice": "0.5" },
+        { "id": 111, "topicId": 203, "type": 1, "text": "是", "latestPrice": "0.5" }
+        ]
+        },
+        {
+        "id": 204,
+        "pid": 202,
+        "parentType": "MULTIPLE",
+        "title": "明天10月07日傍晚18点后吹台风",
+        "type": "NONE",
+        "options": [
+        { "id": 114, "topicId": 204, "type": 0, "text": "否", "latestPrice": "0.5" },
+        { "id": 113, "topicId": 204, "type": 1, "text": "是", "latestPrice": "0.5" }
+        ]
+        }
+        ]
+        }
+        }
+        ```
+        ---
+        **返回范例 (单话题 SINGLE):**
+        ```json
+        {
+        "requestID": "cc954c8a-28bc-4d9f-8828-6442f6a304e3",
+        "code": 200,
+        "message": "success",
+        "data": {
+        "id": 205,
+        "pid": 0,
+        "title": "明天10月07日会下雨吗？",
+        "type": "SINGLE",
+        "options": [
+        {
+        "id": 116,
+        "topicId": 205,
+        "type": 0,
+        "text": "否",
+        "latestPrice": "0.5"
+        },
+        {
+        "id": 115,
+        "topicId": 205,
+        "type": 1,
+        "text": "是",
+        "latestPrice": "0.5"
+        }
+        ]
+        }
+        }
+        ```
+      parameters:
+      - description: 请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.TopicViewReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/entity.Topic'
+              type: object
+        "404":
+          description: 话题不存在
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 获取话题详情
+      tags:
+      - 话题 (Topic)
+  /api/trade/history:
+    post:
+      consumes:
+      - application/json
+      description: 根据筛选条件，分页获取当前登录用户的历史成交记录（包含作为买方和卖方的记录）
+      parameters:
+      - description: 查询过滤器
+        in: body
+        name: filter
+        required: true
+        schema:
+          $ref: '#/definitions/dao.TradeFilter'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/entity.Trade'
+                        type: array
+                    type: object
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 认证失败
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取我的历史成交
+      tags:
+      - 交易 (Trade)
+  /api/trade/list:
+    post:
+      consumes:
+      - application/json
+      description: 根据期权ID分页获取历史成交记录，按时间倒序排列
+      parameters:
+      - description: 查询参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dao.TradeFilter'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/entity.Trade'
+                        type: array
+                    type: object
+              type: object
+      summary: 获取历史成交
+      tags:
+      - 交易 (Trade)
+  /api/transaction/list:
+    post:
+      consumes:
+      - application/json
+      description: 根据筛选条件，分页获取当前用户的资金变动记录。
+      parameters:
+      - description: 查询参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.TransactionListReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/entity.Transaction'
+                        type: array
+                    type: object
+              type: object
+        "400":
+          description: 参数校验失败
+          schema:
+            $ref: '#/definitions/response.Response'
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取账变列表 (需认证)
+      tags:
+      - 账变 (Transaction)
+  /api/transaction/types:
+    post:
+      description: 返回系统中定义的所有账变类型，可用于前端筛选菜单或数据映射。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/entity.TransactionType'
+                  type: array
+              type: object
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      summary: 获取账变类型列表
+      tags:
+      - 账变 (Transaction)
+  /api/user/share/assets:
+    post:
+      consumes:
+      - application/json
+      description: 计算用户所有持仓的当前总价值（持仓股数 * 最新成交价），并返回格式化的字符串。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handler.TotalAssetsResponse'
+              type: object
+        "401":
+          description: 未授权
+          schema:
+            $ref: '#/definitions/response.Response'
+        "500":
+          description: 服务器内部错误
+          schema:
+            $ref: '#/definitions/response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取用户总持仓资产
+      tags:
+      - 用户持仓 (UserShare)
+  /api/user/share/list:
+    post:
+      consumes:
+      - application/json
+      description: 分页获取当前用户的所有持仓详情，可选择传入 `optionId` 进行筛选。
+      parameters:
+      - description: 分页和筛选参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.listHoldingsReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  allOf:
+                  - $ref: '#/definitions/response.PageResult'
+                  - properties:
+                      list:
+                        items:
+                          $ref: '#/definitions/service.HoldingDetailDTO'
+                        type: array
+                    type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: 获取用户持仓列表（支持筛选）
+      tags:
+      - 用户持仓 (UserShare)
+  /api/user/share/view:
+    post:
+      consumes:
+      - application/json
+      description: 根据话题选项ID，获取当前用户的持仓详情（可用股数、冻结股数等）。如果用户对该选项无持仓，会返回初始化的空持仓记录。
+      parameters:
+      - description: 请求参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.getHoldingReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 成功响应
+          schema:
+            allOf:
+            - $ref: '#/definitions/response.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/entity.UserShare'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: 获取用户单项持仓
+      tags:
+      - 用户持仓 (UserShare)
+  /health:
+    get:
+      description: 返回200状态码，用于基本的健康检查
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+      summary: 根路径健康检查
+      tags:
+      - 系统监控 (System)
+  /version:
+    get:
+      description: 返回当前应用的版本信息
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 版本信息
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: 获取版本信息
+      tags:
+      - 系统监控 (System)
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and a JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

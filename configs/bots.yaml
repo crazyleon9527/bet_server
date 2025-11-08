@@ -1,0 +1,131 @@
+# 机器人程序的全局配置
+# server_url: "http://127.0.0.1:3002" # 您的 bet-server API 地址
+server_url: "https://bet-server.hashrace.dev" # 您的 bet-server API 地址
+
+# 定义要启动的机器人列表
+bots:
+  # === 随机交易员 ===
+  - name: "随机交易员_01"
+    enabled: true
+    strategy: "RANDOM"
+    credentials:
+      api_key: "partner_b_api_key_12345"
+      api_secret: "b_very_secure_32_byte_secret_key"
+    parameters:
+      uid: 2001
+      order_interval_min_seconds: 600
+      order_interval_max_seconds: 1200
+      quantity_min: 10
+      quantity_max: 50
+      price_deviation_percent: 0.03
+
+  - name: "随机交易员_02"
+    enabled: true
+    strategy: "RANDOM"
+    credentials:
+      api_key: "partner_b_api_key_12345"
+      api_secret: "b_very_secure_32_byte_secret_key"
+    parameters:
+      uid: 2002
+      order_interval_min_seconds: 600
+      order_interval_max_seconds: 1200
+      quantity_min: 20
+      quantity_max: 60
+      price_deviation_percent: 0.02
+
+  - name: "随机交易员_03"
+    enabled: true
+    strategy: "RANDOM"
+    credentials:
+      api_key: "partner_b_api_key_12345"
+      api_secret: "b_very_secure_32_byte_secret_key"
+    parameters:
+      uid: 2003
+      order_interval_min_seconds: 600
+      order_interval_max_seconds: 1200
+      quantity_min: 5
+      quantity_max: 30
+      price_deviation_percent: 0.05
+
+  - name: "随机交易员_04"
+    enabled: true
+    strategy: "RANDOM"
+    credentials:
+      api_key: "partner_b_api_key_12345"
+      api_secret: "b_very_secure_32_byte_secret_key"
+    parameters:
+      uid: 2004
+      order_interval_min_seconds: 600
+      order_interval_max_seconds: 1200
+      quantity_min: 15
+      quantity_max: 45
+      price_deviation_percent: 0.04
+
+  - name: "随机交易员_05"
+    enabled: true
+    strategy: "RANDOM"
+    credentials:
+      api_key: "partner_b_api_key_12345"
+      api_secret: "b_very_secure_32_byte_secret_key"
+    parameters:
+      uid: 2005
+      order_interval_min_seconds: 600
+      order_interval_max_seconds: 1200
+      quantity_min: 25
+      quantity_max: 70
+      price_deviation_percent: 0.03
+
+  # === 做市商 ===
+  - name: "做市商_01_窄价差"
+    enabled: true
+    strategy: "MARKET_MAKER"
+    credentials:
+      api_key: "partner_b_api_key_12345"
+      api_secret: "b_very_secure_32_byte_secret_key"
+    parameters:
+      uid: 2006
+      spread: 0.02                  # 较小的价差，提供核心流动性
+      order_quantity: 150           # 较大的挂单量
+      update_interval_seconds: 300  # 300 秒更新一次，反应灵敏
+
+  - name: "做市商_02_宽价差"
+    enabled: true
+    strategy: "MARKET_MAKER"
+    credentials:
+      api_key: "partner_b_api_key_12345"
+      api_secret: "b_very_secure_32_byte_secret_key"
+    parameters:
+      uid: 2007
+      spread: 0.04                  # 较大的价差，提供第二层流动性
+      order_quantity: 100           # 较小的挂单量
+      update_interval_seconds: 600  # 频率稍慢
+
+  # === 趋势交易员 ===
+  - name: "趋势交易员_01_短周期"
+    enabled: true
+    strategy: "MOMENTUM"
+    credentials:
+      api_key: "partner_b_api_key_12345"
+      api_secret: "b_very_secure_32_byte_secret_key"
+    parameters:
+      uid: 2008
+      short_window: 5                 # 短周期，计算最近5笔成交的均价
+      long_window: 20                 # 长周期，计算最近20笔成交的均价
+      trade_quantity: 50              # 每次下单数量
+      check_interval_seconds: 3000    # 每50分钟分析一次市场
+      price_aggression: 0.005         # 可选，下单时比市价偏离0.5%，以提高成交率
+
+  # === 趋势交易员 ===
+  - name: "趋势交易员_02_长周期"
+    enabled: true
+    strategy: "MOMENTUM"
+    credentials:
+      api_key: "partner_b_api_key_12345"
+      api_secret: "b_very_secure_32_byte_secret_key"
+    parameters:
+      uid: 2009
+      short_window: 10                # 短周期，计算最近10笔成交的均价
+      long_window: 30                 # 长周期，计算最近30笔成交的均价
+      trade_quantity: 100             # 每次下单数量
+      check_interval_seconds: 6000    # 每100分钟分析一次市场
+      price_aggression: 0.008         # 可选，下单时比市价偏离0.5%，以提高成交率

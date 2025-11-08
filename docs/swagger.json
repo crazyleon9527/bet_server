@@ -1,0 +1,3741 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "一个为预测市场打造的高性能、多租户交易 API 中心。\nThis is the API documentation for the Bet Server project.",
+        "title": "Bet Server API",
+        "contact": {
+            "name": "API Support",
+            "url": "http://www.example.com/support",
+            "email": "support@example.com"
+        },
+        "license": {
+            "name": "MIT License",
+            "url": "https://opensource.org/licenses/MIT"
+        },
+        "version": "1.0"
+    },
+    "host": "bet-server.hashrace.dev",
+    "paths": {
+        "/": {
+            "get": {
+                "description": "返回200状态码，用于基本的健康检查",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "系统监控 (System)"
+                ],
+                "summary": "根路径健康检查",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/partner/credit": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "为指定的接入商账户增加余额。此为高权限接口，需由管理员调用。\n接口通过 `requestId` 支持幂等性，重复的请求不会造成重复上分。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "后台管理 (Admin)"
+                ],
+                "summary": "后台上分 (Admin Credit)",
+                "parameters": [
+                    {
+                        "description": "上分请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.PartnerBalanceReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应，返回该笔账变流水的ID",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "transactionId": {
+                                                    "type": "integer",
+                                                    "format": "int64"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败或金额无效",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "未授权",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误（例如数据库操作失败）",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/partner/debit": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "为指定的接入商账户扣除余额。会检查余额是否充足。此为高权限接口，需由管理员调用。\n接口通过 `requestId` 支持幂等性。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "后台管理 (Admin)"
+                ],
+                "summary": "后台下分 (Admin Debit)",
+                "parameters": [
+                    {
+                        "description": "下分请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.PartnerBalanceReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应，返回该笔账变流水的ID",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "transactionId": {
+                                                    "type": "integer",
+                                                    "format": "int64"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败、金额无效或余额不足",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "未授权",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误（例如数据库操作失败）",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/queue/list": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "一个管理端接口，用于查看当前订单处理队列中所有处于“待处理”（Pending）状态的消息。\n这对于诊断卡单或处理失败的订单非常有用。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "后台管理 (Admin)"
+                ],
+                "summary": "获取队列中待处理的订单",
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/service.PendingOrderInfo"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/trigger/create-topics": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "立即执行一次“从模板创建新话题”的业务逻辑，用于调试或手动上新。",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "后台管理 (Admin)"
+                ],
+                "summary": "[手动触发] 从模板创建话题",
+                "responses": {
+                    "200": {
+                        "description": "成功触发",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "执行失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/admin/trigger/resolve-topics": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "立即执行一次“结算已关闭话题”的业务逻辑，用于手动结算或重试失败的结算。",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "后台管理 (Admin)"
+                ],
+                "summary": "[手动触发] 结算已关闭的话题",
+                "responses": {
+                    "200": {
+                        "description": "成功触发",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "执行失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/order/cancel": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "取消一个处于“开放中”(`OPEN`)或“部分成交”(`PARTIALLY_FILLED`)状态的订单。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "订单 (Order)"
+                ],
+                "summary": "取消订单 (需认证)",
+                "parameters": [
+                    {
+                        "description": "要取消的订单ID",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.CancelOrderReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应，data字段为空对象",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败或订单无法被取消",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "未授权",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/order/create": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "提交一个买入或卖出订单到市场。\n该接口采用异步处理模式，订单会先以 \"PENDING\" 状态入库，然后由后台撮合引擎处理。\n\n**订单类型说明:**\n- **LIMIT (限价单):** 必须提供 `price` 字段。\n- **MARKET (市价单):** `price` 字段会被忽略。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "订单 (Order)"
+                ],
+                "summary": "创建新订单 (需认证)",
+                "parameters": [
+                    {
+                        "description": "订单请求信息",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.CreateOrderReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应，返回已创建订单的ID",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "orderId": {
+                                                    "type": "integer",
+                                                    "format": "int64"
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败或业务逻辑错误（如余额不足）",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "未授权",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/order/list/history": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "分页获取当前用户已完成（成交、取消）的订单记录，支持按类型和时间筛选。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "订单 (Order)"
+                ],
+                "summary": "获取历史订单 (需认证)",
+                "parameters": [
+                    {
+                        "description": "分页及筛选参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.ListHistoryOrdersReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/definitions/response.PageResult"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "list": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/definitions/entity.OrderHistory"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/order/list/open": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "分页获取当前用户处于“开放中”或“部分成交”状态的订单，支持按类型和时间筛选。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "订单 (Order)"
+                ],
+                "summary": "获取当前委托 (需认证)",
+                "parameters": [
+                    {
+                        "description": "分页及筛选参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.ListOpenOrdersReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/definitions/response.PageResult"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "list": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/definitions/entity.Order"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/partner/auth": {
+            "post": {
+                "description": "提供给接入商进行服务端到服务端的安全认证。接入商需上送 apiKey 和 AES-GCM 加密的 data 荷载。认证成功后，返回加密的荷载，解密后可获得 JWT Token。\n\n**加密Data荷载内部JSON结构:**\n`{`\n`  \"uid\": \"12345678\",              // 接入商侧的用户ID`\n`  \"username\": \"partner_user_001\", // 接入商侧的用户名`\n`  \"nickname\": \"测试用户\",           // (可选) 用户昵称`\n`  \"avatar\": \"http://...\",         // (可选) 用户头像`\n`  \"timestamp\": 1672531200,        // Unix时间戳`\n`  \"nonce\": \"unique-string-abcde\"  // 唯一随机字符串`\n`}`\n\n**成功响应解密后JSON结构:**\n`{`\n`  \"token\": \"eyJ...\",`\n`  \"expiresAt\": 1672617600,`\n`  \"userId\": 1001`\n`}`",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "S2S - 接入商接口 (Partner)"
+                ],
+                "summary": "S2S 认证接口 (S2S Auth)",
+                "parameters": [
+                    {
+                        "description": "S2S请求体",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/service.S2SRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应，data字段为加密后的响应内容",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "请求格式错误、解密失败、重放攻击或业务逻辑错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/partner/order/cancel": {
+            "post": {
+                "description": "提供给接入商进行服务端到服务端的安全消单。交互方式同 /v1/partner/auth。\n\n**加密Data荷载内部JSON结构:**\n`{`\n`  \"uid\": 12345678,`\n`  \"orderId\": 123,`\n`  \"timestamp\": 1672531200,`\n`  \"nonce\": \"unique-string-klmno\"`\n`}`\n\n**成功响应解密后JSON结构:**\n`{`\n`  \"success\": true,`\n`  \"message\": \"订单取消成功\"`\n`}`",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "S2S - 接入商接口 (Partner)"
+                ],
+                "summary": "S2S 取消订单接口 (S2S Cancel Order)",
+                "parameters": [
+                    {
+                        "description": "S2S 取消订单请求体",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/service.S2SRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应，data字段为加密后的取消结果",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "请求格式错误、解密失败、重放攻击或业务逻辑错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/partner/order/confirm": {
+            "post": {
+                "description": "提供给接入商进行服务端到服务端的安全确认订单。交互方式同 /v1/partner/auth。\n\n**加密Data荷载内部JSON结构:**\n`{`\n`  \"uid\": 12345678,`\n`  \"orderId\": 123,`\n`  \"timestamp\": 1672531200,`\n`  \"nonce\": \"unique-string-klmno\"`\n`}`\n\n**成功响应解密后JSON结构:**\n`{`\n`  \"success\": true,`\n`  \"message\": \"订单取消成功\"`\n`}`",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "S2S - 接入商接口 (Partner)"
+                ],
+                "summary": "S2S 确认订单接口 (S2S Confirm Order)",
+                "parameters": [
+                    {
+                        "description": "S2S 确认订单请求体",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/service.S2SRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应，data字段为加密后的取消结果",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "请求格式错误、解密失败、重放攻击或业务逻辑错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/partner/order/create": {
+            "post": {
+                "description": "提供给接入商进行服务端到服务端的安全下单。交互方式同 /v1/partner/auth。\n\n**加密Data荷载内部JSON结构:**\n`{`\n`  \"uid\": 12345678,`\n`  \"topicId\": 104,`\n`  \"optionId\": 1,`\n`  \"orderType\": \"BUY\",`\n`  \"category\": \"LIMIT\",         // 新增: \"LIMIT\" 或 \"MARKET\"`\n`  \"quantity\": \"200\",           // 原 amount, 表示股数`\n`  \"price\": \"0.6\",              // 限价单需要`\n`  \"total\": \"120\",              // 市价买入时可选`\n`  \"requestId\": \"partner-order-id-001\",`\n`  \"timestamp\": 1672531200,`\n`  \"nonce\": \"unique-string-fghij\"`\n`}`\n\n**成功响应解密后JSON结构:**\n`{`\n`  \"orderId\": 123,`\n`  \"status\": \"PENDING\",         // 初始状态为 PENDING`\n`  \"createdAt\": \"2025-09-02T22:53:20Z\"`\n`}`",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "S2S - 接入商接口 (Partner)"
+                ],
+                "summary": "S2S 创建订单接口 (S2S Create Order)",
+                "parameters": [
+                    {
+                        "description": "S2S 创建订单请求体",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/service.S2SRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应，data字段为加密后的订单创建结果",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "请求格式错误、解密失败、重放攻击或业务逻辑错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/partner/share/merge": {
+            "post": {
+                "description": "提供给接入商进行服务端到服务端的安全份额合并 (1 YES + 1 NO -\u003e 1 Token)。\n\n**加密Data荷载内部JSON结构:**\n`{`\n`  \"uid\": 12345678,`\n`  \"topicId\": 104,`\n`  \"quantity\": \"300\",           // 合并数量`\n`  \"requestId\": \"partner-merge-id-001\",`\n`  \"timestamp\": 1672531200,`\n`  \"nonce\": \"unique-string-vwxyz\"`\n`}`\n\n**成功响应解密后JSON结构:**\n`{`\n`  \"success\": true,`\n`  \"shareEventId\": 46,`\n`  \"quantity\": 300,`\n`  \"amount\": \"300\",`\n`  \"message\": \"合并成功\"`\n`}`",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "S2S - 接入商接口 (Partner)"
+                ],
+                "summary": "S2S 合并份额接口 (S2S Merge Shares)",
+                "parameters": [
+                    {
+                        "description": "S2S 合并份额请求体",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/service.S2SRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应，data字段为加密后的合并结果",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "请求格式错误、解密失败、重放攻击或业务逻辑错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/partner/share/split": {
+            "post": {
+                "description": "提供给接入商进行服务端到服务端的安全份额拆分 (1 Token -\u003e 1 YES + 1 NO)。\n\n**加密Data荷载内部JSON结构:**\n`{`\n`  \"uid\": 12345678,`\n`  \"topicId\": 104,`\n`  \"quantity\": \"500\",           // 拆分数量`\n`  \"requestId\": \"partner-split-id-001\",`\n`  \"timestamp\": 1672531200,`\n`  \"nonce\": \"unique-string-abcde\"`\n`}`\n\n**成功响应解密后JSON结构:**\n`{`\n`  \"success\": true,`\n`  \"shareEventId\": 45,`\n`  \"quantity\": 500,`\n`  \"message\": \"拆分成功\"`\n`}`",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "S2S - 接入商接口 (Partner)"
+                ],
+                "summary": "S2S 拆分份额接口 (S2S Split Shares)",
+                "parameters": [
+                    {
+                        "description": "S2S 拆分份额请求体",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/service.S2SRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应，data字段为加密后的拆分结果",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "请求格式错误、解密失败、重放攻击或业务逻辑错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/topic/categories": {
+            "post": {
+                "description": "获取所有状态为启用的话题分类。数据以树状结构返回，子分类会被置于其父分类的 `children` 字段中。\n\n**返回范例:**\n```json\n{\n\"requestID\": \"d4846ab4-b595-4e96-8993-1a5b7dc5679d\",\n\"code\": 200,\n\"message\": \"success\",\n\"data\": [\n{\n\"id\": 1,\n\"parentId\": 0,\n\"name\": \"政治\",\n\"description\": \"\u003cp\u003e是否是凤飞飞俄方\u003c/p\u003e\",\n\"sort\": 8,\n\"status\": 1,\n\"style\": \"DEFAULT\",\n\"children\": [\n{\n\"id\": 4,\n\"parentId\": 1,\n\"name\": \"关税战\",\n\"description\": \"\u003cp\u003e是否是凤飞飞俄方\u003c/p\u003e\",\n\"sort\": 8,\n\"status\": 1,\n\"style\": \"DEFAULT\"\n},\n{\n\"id\": 5,\n\"parentId\": 1,\n\"name\": \"俄乌冲突\",\n\"description\": \"\u003cp\u003e是否是凤飞飞俄方\u003c/p\u003e\",\n\"sort\": 9,\n\"status\": 1,\n\"style\": \"DEFAULT\"\n}\n]\n},\n{\n\"id\": 2,\n\"parentId\": 0,\n\"name\": \"科技\",\n\"sort\": 20,\n\"status\": 1,\n\"style\": \"HIGHLIGHT\"\n},\n{\n\"id\": 3,\n\"parentId\": 0,\n\"name\": \"体育\",\n\"sort\": 30,\n\"status\": 1,\n\"style\": \"CARD\"\n}\n]\n}\n```",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "话题 (Topic)"
+                ],
+                "summary": "获取话题分类列表",
+                "responses": {
+                    "200": {
+                        "description": "成功响应，返回树状结构的分类列表",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/entity.TopicCategory"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/topic/favorite/add": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "将指定的话题添加到当前用户的收藏列表中。如果话题已收藏，操作仍然会成功返回，不会重复添加。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "话题收藏 (Topic Favorite)"
+                ],
+                "summary": "收藏话题",
+                "parameters": [
+                    {
+                        "description": "请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.FavoriteActionReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "用户未授权",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/topic/favorite/remove": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "将指定的话题从当前用户的收藏列表中移除。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "话题收藏 (Topic Favorite)"
+                ],
+                "summary": "取消收藏话题",
+                "parameters": [
+                    {
+                        "description": "请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.FavoriteActionReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "用户未授权",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/topic/holders": {
+            "post": {
+                "description": "根据话题选项ID，分页获取其所有持有者信息及持股比例。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "话题 (Topic)"
+                ],
+                "summary": "获取话题选项的持有者列表",
+                "parameters": [
+                    {
+                        "description": "请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.ListHoldersReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/definitions/response.PageResult"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "list": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/definitions/service.HolderDetailDTO"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/topic/kline": {
+            "post": {
+                "description": "高效获取一个或多个话题选项在指定周期内的K线（蜡烛图）数据。\n\n**请求说明:**\n- `topicId` 和 `topicOptionIds` 至少需要提供一个。如果提供了 `topicId`，则会返回该话题下所有选项的K线数据。\n- 支持的K线周期 `period` 包括: `1m`, `5m`, `15m`, `1h`, `2h`, `4h`, `6h`, `1d`。\n\n**响应结构:**\n- 响应体 `data` 是一个 Map，其中 `key` 为话题选项ID (`topicOptionId`) 的字符串，`value` 为对应的K线数据数组。\n- 每条K线数据是一个包含6个元素的数组: `[Unix时间戳 (秒), \"开盘价\", \"最高价\", \"最低价\", \"收盘价\", \"成交量\"]`。\n- **注意**：为保证精度，所有价格和成交量均以**字符串**形式返回。\n\n**返回示例:**\n```json\n{\n\"requestID\": \"f1b2c3d4...\",\n\"code\": 200,\n\"message\": \"success\",\n\"data\": {\n\"201\": [\n[1662109800, \"0.55\", \"0.58\", \"0.54\", \"0.57\", \"1200.50\"],\n[1662113400, \"0.57\", \"0.60\", \"0.56\", \"0.59\", \"1500.00\"]\n],\n\"202\": [\n[1662109800, \"0.45\", \"0.46\", \"0.42\", \"0.43\", \"1150.75\"],\n[1662113400, \"0.43\", \"0.44\", \"0.40\", \"0.41\", \"1450.25\"]\n]\n}\n}\n```",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "话题 (Topic)"
+                ],
+                "summary": "获取K线数据 (OHLCV)",
+                "parameters": [
+                    {
+                        "description": "请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.KlineReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应，详细结构请参考接口描述中的示例",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "请求参数错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/topic/list": {
+            "post": {
+                "description": "根据提供的筛选条件，分页获取话题列表。\n\n**返回示例:**\n```json\n{\n\"requestID\": \"cc8b9435-1be2-48ca-bb8a-b77825da60e9\",\n\"code\": 200,\n\"message\": \"success\",\n\"data\": {\n\"list\": [\n{\n\"id\": 202,\n\"pid\": 0,\n\"categoryId\": 4,\n\"categoryPID\": 1,\n\"categoryTree\": \"/1/4\",\n\"hot\": 0,\n\"title\": \"明天10月07日会吹台风吗？\",\n\"status\": \"OPEN\",\n\"type\": \"MULTIPLE\",\n\"isFavorite\": false,\n\"start\": 1759825296,\n\"end\": 1759911696,\n\"totalVolume\": 0,\n\"totalShares\": 0,\n\"options\": [],\n\"children\": [\n{\n\"id\": 203,\n\"pid\": 202,\n\"title\": \"明天10月07日中午12点前吹台风\",\n\"type\": \"NONE\",\n\"options\": [\n{ \"id\": 112, \"type\": 0, \"text\": \"否\", \"latestPrice\": \"0.5\" },\n{ \"id\": 111, \"type\": 1, \"text\": \"是\", \"latestPrice\": \"0.5\" }\n]\n}\n]\n},\n{\n\"id\": 205,\n\"pid\": 0,\n\"categoryId\": 5,\n\"categoryPID\": 1,\n\"categoryTree\": \"/1/5\",\n\"hot\": 0,\n\"title\": \"明天10月07日会下雨吗？\",\n\"type\": \"SINGLE\",\n\"isFavorite\": false,\n\"start\": 1759825296,\n\"end\": 1759911696,\n\"totalVolume\": 0,\n\"totalShares\": 0,\n\"options\": [\n{ \"id\": 116, \"type\": 0, \"text\": \"否\", \"latestPrice\": \"0.5\" },\n{ \"id\": 115, \"type\": 1, \"text\": \"是\", \"latestPrice\": \"0.5\" }\n]\n}\n],\n\"total\": 2,\n\"page\": 1,\n\"pageSize\": 10,\n\"totalPages\": 1\n}\n}\n```",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "话题 (Topic)"
+                ],
+                "summary": "获取话题列表",
+                "parameters": [
+                    {
+                        "description": "请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.TopicListReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/definitions/response.PageResult"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "list": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/definitions/entity.Topic"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/topic/list-hot": {
+            "post": {
+                "description": "根据提供的筛选条件，分页获取话题列表。\n\n**返回示例:**\n```json\n{\n\"requestID\": \"cc8b9435-1be2-48ca-bb8a-b77825da60e9\",\n\"code\": 200,\n\"message\": \"success\",\n\"data\": {\n\"list\": [\n{\n\"id\": 202,\n\"pid\": 0,\n\"categoryId\": 4,\n\"categoryPID\": 1,\n\"categoryTree\": \"/1/4\",\n\"hot\": 0,\n\"title\": \"明天10月07日会吹台风吗？\",\n\"status\": \"OPEN\",\n\"type\": \"MULTIPLE\",\n\"isFavorite\": false,\n\"start\": 1759825296,\n\"end\": 1759911696,\n\"totalVolume\": 0,\n\"totalShares\": 0,\n\"options\": [],\n\"children\": [\n{\n\"id\": 203,\n\"pid\": 202,\n\"title\": \"明天10月07日中午12点前吹台风\",\n\"type\": \"NONE\",\n\"options\": [\n{ \"id\": 112, \"type\": 0, \"text\": \"否\", \"latestPrice\": \"0.5\" },\n{ \"id\": 111, \"type\": 1, \"text\": \"是\", \"latestPrice\": \"0.5\" }\n]\n}\n]\n},\n{\n\"id\": 205,\n\"pid\": 0,\n\"categoryId\": 5,\n\"categoryPID\": 1,\n\"categoryTree\": \"/1/5\",\n\"hot\": 0,\n\"title\": \"明天10月07日会下雨吗？\",\n\"type\": \"SINGLE\",\n\"isFavorite\": false,\n\"start\": 1759825296,\n\"end\": 1759911696,\n\"totalVolume\": 0,\n\"totalShares\": 0,\n\"options\": [\n{ \"id\": 116, \"type\": 0, \"text\": \"否\", \"latestPrice\": \"0.5\" },\n{ \"id\": 115, \"type\": 1, \"text\": \"是\", \"latestPrice\": \"0.5\" }\n]\n}\n],\n\"total\": 2,\n\"page\": 1,\n\"pageSize\": 10,\n\"totalPages\": 1\n}\n}\n```",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "话题 (Topic)"
+                ],
+                "summary": "获取热点话题列表",
+                "parameters": [
+                    {
+                        "description": "请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.TopicListReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/definitions/response.PageResult"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "list": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/definitions/entity.Topic"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/topic/list-new": {
+            "post": {
+                "description": "根据提供的筛选条件，分页获取话题列表。\n\n**返回示例:**\n```json\n{\n\"requestID\": \"cc8b9435-1be2-48ca-bb8a-b77825da60e9\",\n\"code\": 200,\n\"message\": \"success\",\n\"data\": {\n\"list\": [\n{\n\"id\": 202,\n\"pid\": 0,\n\"categoryId\": 4,\n\"categoryPID\": 1,\n\"categoryTree\": \"/1/4\",\n\"hot\": 0,\n\"title\": \"明天10月07日会吹台风吗？\",\n\"status\": \"OPEN\",\n\"type\": \"MULTIPLE\",\n\"isFavorite\": false,\n\"start\": 1759825296,\n\"end\": 1759911696,\n\"totalVolume\": 0,\n\"totalShares\": 0,\n\"options\": [],\n\"children\": [\n{\n\"id\": 203,\n\"pid\": 202,\n\"title\": \"明天10月07日中午12点前吹台风\",\n\"type\": \"NONE\",\n\"options\": [\n{ \"id\": 112, \"type\": 0, \"text\": \"否\", \"latestPrice\": \"0.5\" },\n{ \"id\": 111, \"type\": 1, \"text\": \"是\", \"latestPrice\": \"0.5\" }\n]\n}\n]\n},\n{\n\"id\": 205,\n\"pid\": 0,\n\"categoryId\": 5,\n\"categoryPID\": 1,\n\"categoryTree\": \"/1/5\",\n\"hot\": 0,\n\"title\": \"明天10月07日会下雨吗？\",\n\"type\": \"SINGLE\",\n\"isFavorite\": false,\n\"start\": 1759825296,\n\"end\": 1759911696,\n\"totalVolume\": 0,\n\"totalShares\": 0,\n\"options\": [\n{ \"id\": 116, \"type\": 0, \"text\": \"否\", \"latestPrice\": \"0.5\" },\n{ \"id\": 115, \"type\": 1, \"text\": \"是\", \"latestPrice\": \"0.5\" }\n]\n}\n],\n\"total\": 2,\n\"page\": 1,\n\"pageSize\": 10,\n\"totalPages\": 1\n}\n}\n```",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "话题 (Topic)"
+                ],
+                "summary": "获取新的话题列表",
+                "parameters": [
+                    {
+                        "description": "请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.TopicListReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/definitions/response.PageResult"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "list": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/definitions/entity.Topic"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/topic/open-orders": {
+            "post": {
+                "description": "根据筛选条件，分页获取市场上所有未完成的订单（挂单），并返回当前条件下的最优买卖价格。此接口为公开数据，无需认证。\n\n**返回示例:**\n```json\n{\n\"requestID\": \"11b96685-a814-4f19-95d2-06d1cd4ab943\",\n\"code\": 200,\n\"message\": \"success\",\n\"data\": {\n\"list\": [\n{\n\"id\": 1002,\n\"userId\": 8002,\n\"topicId\": 148,\n\"optionId\": 37,\n\"orderType\": \"SELL\",\n\"category\": \"LIMIT\",\n\"price\": 0.68,\n\"totalQuantity\": 100,\n\"filledQuantity\": 0,\n\"unfilledQuantity\": 100,\n\"status\": \"OPEN\"\n},\n{\n\"id\": 1001,\n\"userId\": 8001,\n\"topicId\": 148,\n\"optionId\": 37,\n\"orderType\": \"BUY\",\n\"category\": \"LIMIT\",\n\"price\": 0.65,\n\"totalQuantity\": 50,\n\"filledQuantity\": 0,\n\"unfilledQuantity\": 50,\n\"status\": \"OPEN\"\n}\n],\n\"total\": 20,\n\"page\": 1,\n\"pageSize\": 10,\n\"totalPages\": 2,\n\"bestBuyPrice\": \"0.65\",\n\"bestSellPrice\": \"0.68\"\n\"latestPrice\": \"0.46\"\n}\n}\n```",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "话题 (Topic)"
+                ],
+                "summary": "获取话题的公开委托列表",
+                "parameters": [
+                    {
+                        "description": "请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.TopicOpenOrdersReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/service.TopicOpenOrdersResp"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/topic/parents": {
+            "post": {
+                "description": "获取指定主分类下的所有父话题，用于前端二级筛选菜单。",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "话题 (Topic)"
+                ],
+                "summary": "获取父话题筛选列表（已弃用）",
+                "parameters": [
+                    {
+                        "description": "请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.ListParentsReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/service.ParentTopicDTO"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/topic/view": {
+            "post": {
+                "description": "根据话题ID返回其详细信息。\n- 如果是 **MULTIPLE** 类型的话题，会返回父话题的完整结构，并在 `children` 字段中包含其下所有的子话题列表。\n- 如果是 **SINGLE** 类型的话题，则直接返回该话题信息，并包含其自身的 `options` 字段。\n---\n**返回范例 (多话题 MULTIPLE):**\n```json\n{\n\"requestID\": \"3ba538e4-2b0b-42b5-8e1d-b4e3230d69d6\",\n\"code\": 200,\n\"message\": \"success\",\n\"data\": {\n\"id\": 202,\n\"pid\": 0,\n\"type\": \"MULTIPLE\",\n\"title\": \"明天10月07日会吹台风吗？\",\n\"options\": null,\n\"children\": [\n{\n\"id\": 203,\n\"pid\": 202,\n\"parentType\": \"MULTIPLE\",\n\"title\": \"明天10月07日中午12点前吹台风\",\n\"type\": \"NONE\",\n\"options\": [\n{ \"id\": 112, \"topicId\": 203, \"type\": 0, \"text\": \"否\", \"latestPrice\": \"0.5\" },\n{ \"id\": 111, \"topicId\": 203, \"type\": 1, \"text\": \"是\", \"latestPrice\": \"0.5\" }\n]\n},\n{\n\"id\": 204,\n\"pid\": 202,\n\"parentType\": \"MULTIPLE\",\n\"title\": \"明天10月07日傍晚18点后吹台风\",\n\"type\": \"NONE\",\n\"options\": [\n{ \"id\": 114, \"topicId\": 204, \"type\": 0, \"text\": \"否\", \"latestPrice\": \"0.5\" },\n{ \"id\": 113, \"topicId\": 204, \"type\": 1, \"text\": \"是\", \"latestPrice\": \"0.5\" }\n]\n}\n]\n}\n}\n```\n---\n**返回范例 (单话题 SINGLE):**\n```json\n{\n\"requestID\": \"cc954c8a-28bc-4d9f-8828-6442f6a304e3\",\n\"code\": 200,\n\"message\": \"success\",\n\"data\": {\n\"id\": 205,\n\"pid\": 0,\n\"title\": \"明天10月07日会下雨吗？\",\n\"type\": \"SINGLE\",\n\"options\": [\n{\n\"id\": 116,\n\"topicId\": 205,\n\"type\": 0,\n\"text\": \"否\",\n\"latestPrice\": \"0.5\"\n},\n{\n\"id\": 115,\n\"topicId\": 205,\n\"type\": 1,\n\"text\": \"是\",\n\"latestPrice\": \"0.5\"\n}\n]\n}\n}\n```",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "话题 (Topic)"
+                ],
+                "summary": "获取话题详情",
+                "parameters": [
+                    {
+                        "description": "请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.TopicViewReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/entity.Topic"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "话题不存在",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/trade/history": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "根据筛选条件，分页获取当前登录用户的历史成交记录（包含作为买方和卖方的记录）",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "交易 (Trade)"
+                ],
+                "summary": "获取我的历史成交",
+                "parameters": [
+                    {
+                        "description": "查询过滤器",
+                        "name": "filter",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dao.TradeFilter"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/definitions/response.PageResult"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "list": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/definitions/entity.Trade"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "请求参数错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "认证失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/trade/list": {
+            "post": {
+                "description": "根据期权ID分页获取历史成交记录，按时间倒序排列",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "交易 (Trade)"
+                ],
+                "summary": "获取历史成交",
+                "parameters": [
+                    {
+                        "description": "查询参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dao.TradeFilter"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/definitions/response.PageResult"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "list": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/definitions/entity.Trade"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/transaction/list": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "根据筛选条件，分页获取当前用户的资金变动记录。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "账变 (Transaction)"
+                ],
+                "summary": "获取账变列表 (需认证)",
+                "parameters": [
+                    {
+                        "description": "查询参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.TransactionListReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/definitions/response.PageResult"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "list": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/definitions/entity.Transaction"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "参数校验失败",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "未授权",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/transaction/types": {
+            "post": {
+                "description": "返回系统中定义的所有账变类型，可用于前端筛选菜单或数据映射。",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "账变 (Transaction)"
+                ],
+                "summary": "获取账变类型列表",
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/entity.TransactionType"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/user/share/assets": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "计算用户所有持仓的当前总价值（持仓股数 * 最新成交价），并返回格式化的字符串。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "用户持仓 (UserShare)"
+                ],
+                "summary": "获取用户总持仓资产",
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/handler.TotalAssetsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "未授权",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务器内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/response.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/user/share/list": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "分页获取当前用户的所有持仓详情，可选择传入 `optionId` 进行筛选。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "用户持仓 (UserShare)"
+                ],
+                "summary": "获取用户持仓列表（支持筛选）",
+                "parameters": [
+                    {
+                        "description": "分页和筛选参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.listHoldingsReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/definitions/response.PageResult"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "list": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/definitions/service.HoldingDetailDTO"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/user/share/view": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "根据话题选项ID，获取当前用户的持仓详情（可用股数、冻结股数等）。如果用户对该选项无持仓，会返回初始化的空持仓记录。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "用户持仓 (UserShare)"
+                ],
+                "summary": "获取用户单项持仓",
+                "parameters": [
+                    {
+                        "description": "请求参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.getHoldingReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "成功响应",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/response.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/entity.UserShare"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "description": "返回200状态码，用于基本的健康检查",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "系统监控 (System)"
+                ],
+                "summary": "根路径健康检查",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/version": {
+            "get": {
+                "description": "返回当前应用的版本信息",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "系统监控 (System)"
+                ],
+                "summary": "获取版本信息",
+                "responses": {
+                    "200": {
+                        "description": "版本信息",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "dao.TradeFilter": {
+            "type": "object",
+            "properties": {
+                "endTime": {
+                    "description": "使用指针类型，允许API调用者不传此参数",
+                    "type": "string"
+                },
+                "minAmount": {
+                    "description": "最小金额筛选",
+                    "type": "number"
+                },
+                "optionId": {
+                    "type": "integer"
+                },
+                "page": {
+                    "description": "分页参数",
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "type": "integer"
+                },
+                "sortBy": {
+                    "description": "排序参数",
+                    "type": "string"
+                },
+                "startTime": {
+                    "description": "使用指针类型，允许API调用者不传此参数",
+                    "type": "string"
+                },
+                "topicId": {
+                    "type": "integer"
+                }
+            }
+        },
+        "entity.CategoryStatus": {
+            "type": "integer",
+            "format": "int64",
+            "enum": [
+                0,
+                1
+            ],
+            "x-enum-comments": {
+                "CategoryStatusActive": "已激活",
+                "CategoryStatusInactive": "未激活"
+            },
+            "x-enum-descriptions": [
+                "未激活",
+                "已激活"
+            ],
+            "x-enum-varnames": [
+                "CategoryStatusInactive",
+                "CategoryStatusActive"
+            ]
+        },
+        "entity.CategoryStyle": {
+            "type": "string",
+            "enum": [
+                "DEFAULT",
+                "HIGHLIGHT",
+                "CARD",
+                "MINIMAL"
+            ],
+            "x-enum-comments": {
+                "CategoryStyleCard": "卡片",
+                "CategoryStyleDefault": "默认",
+                "CategoryStyleHighlight": "高亮",
+                "CategoryStyleMinimal": "简约"
+            },
+            "x-enum-descriptions": [
+                "默认",
+                "高亮",
+                "卡片",
+                "简约"
+            ],
+            "x-enum-varnames": [
+                "CategoryStyleDefault",
+                "CategoryStyleHighlight",
+                "CategoryStyleCard",
+                "CategoryStyleMinimal"
+            ]
+        },
+        "entity.ChangeType": {
+            "type": "string",
+            "enum": [
+                "INCREASE",
+                "DECREASE",
+                "NONE"
+            ],
+            "x-enum-comments": {
+                "ChangeTypeDecrease": "减少",
+                "ChangeTypeIncrease": "增加",
+                "ChangeTypeNone": "无影响"
+            },
+            "x-enum-descriptions": [
+                "增加",
+                "减少",
+                "无影响"
+            ],
+            "x-enum-varnames": [
+                "ChangeTypeIncrease",
+                "ChangeTypeDecrease",
+                "ChangeTypeNone"
+            ]
+        },
+        "entity.OptionSettlementStatus": {
+            "type": "string",
+            "enum": [
+                "WAITING",
+                "WIN",
+                "LOSE"
+            ],
+            "x-enum-comments": {
+                "OptionSettlementStatusLose": "未胜出",
+                "OptionSettlementStatusWaiting": "等待结果",
+                "OptionSettlementStatusWin": "胜出"
+            },
+            "x-enum-descriptions": [
+                "等待结果",
+                "胜出",
+                "未胜出"
+            ],
+            "x-enum-varnames": [
+                "OptionSettlementStatusWaiting",
+                "OptionSettlementStatusWin",
+                "OptionSettlementStatusLose"
+            ]
+        },
+        "entity.OptionType": {
+            "type": "integer",
+            "format": "int64",
+            "enum": [
+                1,
+                0
+            ],
+            "x-enum-comments": {
+                "OptionTypeNo": "负",
+                "OptionTypeYes": "胜"
+            },
+            "x-enum-descriptions": [
+                "胜",
+                "负"
+            ],
+            "x-enum-varnames": [
+                "OptionTypeYes",
+                "OptionTypeNo"
+            ]
+        },
+        "entity.Order": {
+            "type": "object",
+            "required": [
+                "optionId",
+                "orderType",
+                "partnerId",
+                "price",
+                "status",
+                "topicId",
+                "totalQuantity",
+                "uid",
+                "userId",
+                "username"
+            ],
+            "properties": {
+                "category": {
+                    "$ref": "#/definitions/entity.OrderCategory"
+                },
+                "filledQuantity": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "note": {
+                    "type": "string"
+                },
+                "optionId": {
+                    "type": "integer"
+                },
+                "orderType": {
+                    "$ref": "#/definitions/entity.OrderType"
+                },
+                "partnerId": {
+                    "type": "integer"
+                },
+                "price": {
+                    "type": "number"
+                },
+                "requestId": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/entity.OrderStatus"
+                },
+                "topicId": {
+                    "type": "integer"
+                },
+                "totalQuantity": {
+                    "type": "integer"
+                },
+                "uid": {
+                    "type": "integer"
+                },
+                "unfilledQuantity": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "userId": {
+                    "type": "integer"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "entity.OrderCategory": {
+            "type": "string",
+            "enum": [
+                "LIMIT",
+                "MARKET"
+            ],
+            "x-enum-varnames": [
+                "OrderCategoryLimit",
+                "OrderCategoryMarket"
+            ]
+        },
+        "entity.OrderHistory": {
+            "type": "object",
+            "required": [
+                "finalFilledQuantity",
+                "finalStatus",
+                "optionId",
+                "orderType",
+                "originalOrderId",
+                "partnerId",
+                "price",
+                "topicId",
+                "totalQuantity",
+                "uid",
+                "userId",
+                "username"
+            ],
+            "properties": {
+                "avgFillPrice": {
+                    "type": "number",
+                    "minimum": 0
+                },
+                "category": {
+                    "$ref": "#/definitions/entity.OrderCategory"
+                },
+                "completedAt": {
+                    "type": "string"
+                },
+                "finalFilledQuantity": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "finalStatus": {
+                    "$ref": "#/definitions/entity.OrderHistoryStatus"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "optionId": {
+                    "type": "integer"
+                },
+                "orderType": {
+                    "$ref": "#/definitions/entity.OrderType"
+                },
+                "originalOrderId": {
+                    "type": "integer"
+                },
+                "partnerId": {
+                    "type": "integer"
+                },
+                "price": {
+                    "type": "number"
+                },
+                "topicId": {
+                    "type": "integer"
+                },
+                "totalQuantity": {
+                    "type": "integer"
+                },
+                "uid": {
+                    "type": "integer"
+                },
+                "userId": {
+                    "type": "integer"
+                },
+                "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "entity.OrderHistoryStatus": {
+            "type": "string",
+            "enum": [
+                "FILLED",
+                "CANCELED",
+                "PARTIALLY_FILLED_AND_CANCELED",
+                "FAILED"
+            ],
+            "x-enum-comments": {
+                "OrderHistoryStatusCanceled": "已取消",
+                "OrderHistoryStatusFailed": "失败",
+                "OrderHistoryStatusFilled": "完全成交",
+                "OrderHistoryStatusPartiallyFilledAndCanceled": "部分成交后取消"
+            },
+            "x-enum-descriptions": [
+                "完全成交",
+                "已取消",
+                "部分成交后取消",
+                "失败"
+            ],
+            "x-enum-varnames": [
+                "OrderHistoryStatusFilled",
+                "OrderHistoryStatusCanceled",
+                "OrderHistoryStatusPartiallyFilledAndCanceled",
+                "OrderHistoryStatusFailed"
+            ]
+        },
+        "entity.OrderStatus": {
+            "type": "string",
+            "enum": [
+                "PENDING",
+                "OPEN",
+                "PARTIALLY_FILLED",
+                "PENDING_CANCEL",
+                "FAILED"
+            ],
+            "x-enum-comments": {
+                "OrderStatusFailed": "处理失败",
+                "OrderStatusOpen": "开放中",
+                "OrderStatusPartiallyFilled": "部分成交",
+                "OrderStatusPending": "待处理",
+                "OrderStatusPendingCancel": "待取消"
+            },
+            "x-enum-descriptions": [
+                "待处理",
+                "开放中",
+                "部分成交",
+                "待取消",
+                "处理失败"
+            ],
+            "x-enum-varnames": [
+                "OrderStatusPending",
+                "OrderStatusOpen",
+                "OrderStatusPartiallyFilled",
+                "OrderStatusPendingCancel",
+                "OrderStatusFailed"
+            ]
+        },
+        "entity.OrderType": {
+            "type": "string",
+            "enum": [
+                "BUY",
+                "SELL"
+            ],
+            "x-enum-comments": {
+                "OrderTypeBuy": "买入",
+                "OrderTypeSell": "卖出"
+            },
+            "x-enum-descriptions": [
+                "买入",
+                "卖出"
+            ],
+            "x-enum-varnames": [
+                "OrderTypeBuy",
+                "OrderTypeSell"
+            ]
+        },
+        "entity.SettlementShareStatus": {
+            "type": "string",
+            "enum": [
+                "UNSETTLED",
+                "WIN",
+                "LOSE"
+            ],
+            "x-enum-varnames": [
+                "SettlementStatusUnsettled",
+                "SettlementShareStatusWin",
+                "SettlementShareStatusLose"
+            ]
+        },
+        "entity.Topic": {
+            "description": "话题的主表。",
+            "type": "object",
+            "properties": {
+                "categoryId": {
+                    "description": "主分类ID",
+                    "type": "integer"
+                },
+                "categoryPID": {
+                    "description": "子分类ID",
+                    "type": "integer"
+                },
+                "categoryTree": {
+                    "description": "分类树",
+                    "type": "string"
+                },
+                "children": {
+                    "description": "子话题列表 (非数据库字段)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/entity.Topic"
+                    }
+                },
+                "description": {
+                    "description": "话题的详细描述",
+                    "type": "string"
+                },
+                "end": {
+                    "description": "交易结束时间",
+                    "type": "string"
+                },
+                "hot": {
+                    "description": "是否热点(1是/0否)",
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "isFavorite": {
+                    "description": "IsFavorite 标记当前用户是否收藏了此话题",
+                    "type": "boolean"
+                },
+                "options": {
+                    "description": "话题包含的选项列表",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/entity.TopicOption"
+                    }
+                },
+                "parentTitle": {
+                    "description": "父话题的标题",
+                    "type": "string"
+                },
+                "parentType": {
+                    "description": "父话题的类型 (非数据库字段)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.TopicType"
+                        }
+                    ]
+                },
+                "pid": {
+                    "description": "父话题ID",
+                    "type": "integer"
+                },
+                "resolution": {
+                    "description": "结果判定的官方依据说明",
+                    "type": "string"
+                },
+                "sort": {
+                    "description": "排序",
+                    "type": "integer"
+                },
+                "start": {
+                    "description": "交易开始时间",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "话题状态\nexample: OPEN",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.TopicStatus"
+                        }
+                    ]
+                },
+                "thumb": {
+                    "description": "合集的封面/缩略图",
+                    "type": "string"
+                },
+                "title": {
+                    "description": "话题的标题",
+                    "type": "string"
+                },
+                "totalShares": {
+                    "description": "此话题的总成交股数",
+                    "type": "integer"
+                },
+                "totalVolume": {
+                    "description": "此话题的总成交额",
+                    "type": "number"
+                },
+                "type": {
+                    "description": "话题类型 (multiple:多话题, single:单话题, none:子话题)\nexample: single",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.TopicType"
+                        }
+                    ]
+                },
+                "winOptionId": {
+                    "description": "最终胜出的选项ID",
+                    "type": "integer"
+                }
+            }
+        },
+        "entity.TopicCategory": {
+            "description": "定义了话题的分类信息，用于组织和展示不同类型的话题。",
+            "type": "object",
+            "properties": {
+                "children": {
+                    "description": "gorm:\"-\" 此字段不映射到数据库",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/entity.TopicCategory"
+                    }
+                },
+                "description": {
+                    "description": "分类的简要描述",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "description": "分类名称",
+                    "type": "string"
+                },
+                "parentId": {
+                    "description": "父分类ID，为0表示是根分类",
+                    "type": "integer"
+                },
+                "sort": {
+                    "description": "排序值，数值越大越靠前",
+                    "type": "integer"
+                },
+                "status": {
+                    "description": "是否激活 (0: 未激活, 1: 已激活)\nexample: 1",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.CategoryStatus"
+                        }
+                    ]
+                },
+                "style": {
+                    "description": "前端展示样式\nexample: DEFAULT",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.CategoryStyle"
+                        }
+                    ]
+                }
+            }
+        },
+        "entity.TopicOption": {
+            "description": "代表一个话题下的具体可交易选项，例如“是”或“否”。",
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "latestPrice": {
+                    "description": "该选项的最新一笔成交价格，如果从未成交则为预设值\nexample: 0.5",
+                    "type": "number"
+                },
+                "marketSymbol": {
+                    "description": "在撮合引擎中对应的唯一交易对代码",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "结算操作状态 (WIN: 胜出, WAITING: 待结算, LOSE: 未胜出)\nexample: WIN",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.OptionSettlementStatus"
+                        }
+                    ]
+                },
+                "text": {
+                    "description": "选项的显示文字\nexample: 是",
+                    "type": "string"
+                },
+                "topicId": {
+                    "description": "所属话题ID",
+                    "type": "integer"
+                },
+                "type": {
+                    "description": "选项类型 (例如 1 代表'是', 0 代表'否')\nexample: 1",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.OptionType"
+                        }
+                    ]
+                }
+            }
+        },
+        "entity.TopicStatus": {
+            "type": "string",
+            "enum": [
+                "DRAFT",
+                "OPEN",
+                "CLOSED",
+                "RESOLVING",
+                "RESOLVED",
+                "CANCELED"
+            ],
+            "x-enum-comments": {
+                "TopicStatusCanceled": "已取消",
+                "TopicStatusClosed": "交易结束",
+                "TopicStatusDraft": "草稿",
+                "TopicStatusOpen": "开放交易",
+                "TopicStatusResolved": "已结算",
+                "TopicStatusResolving": "结算中"
+            },
+            "x-enum-descriptions": [
+                "草稿",
+                "开放交易",
+                "交易结束",
+                "结算中",
+                "已结算",
+                "已取消"
+            ],
+            "x-enum-varnames": [
+                "TopicStatusDraft",
+                "TopicStatusOpen",
+                "TopicStatusClosed",
+                "TopicStatusResolving",
+                "TopicStatusResolved",
+                "TopicStatusCanceled"
+            ]
+        },
+        "entity.TopicType": {
+            "type": "string",
+            "enum": [
+                "MULTIPLE",
+                "SINGLE",
+                "NONE"
+            ],
+            "x-enum-comments": {
+                "TopicTypeMultiple": "合集话题",
+                "TopicTypeNone": "主话题",
+                "TopicTypeSingle": "独立话题"
+            },
+            "x-enum-descriptions": [
+                "合集话题",
+                "独立话题",
+                "主话题"
+            ],
+            "x-enum-varnames": [
+                "TopicTypeMultiple",
+                "TopicTypeSingle",
+                "TopicTypeNone"
+            ]
+        },
+        "entity.Trade": {
+            "type": "object",
+            "properties": {
+                "buyOrderId": {
+                    "description": "买方订单ID",
+                    "type": "integer"
+                },
+                "buyerId": {
+                    "description": "买方用户ID",
+                    "type": "integer"
+                },
+                "buyerUsername": {
+                    "description": "买家用户名",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "isTakerBuy": {
+                    "description": "是否是买方作为Taker（主动吃单）: 1-是, 0-否 (即卖方是Taker)",
+                    "type": "boolean"
+                },
+                "optionId": {
+                    "description": "话题选项ID",
+                    "type": "integer"
+                },
+                "price": {
+                    "description": "成交的单价",
+                    "type": "number"
+                },
+                "quantity": {
+                    "description": "本次成交的股数",
+                    "type": "integer"
+                },
+                "sellOrderId": {
+                    "description": "卖方订单ID",
+                    "type": "integer"
+                },
+                "sellerId": {
+                    "description": "卖方用户ID",
+                    "type": "integer"
+                },
+                "sellerUsername": {
+                    "description": "卖家用户名",
+                    "type": "string"
+                },
+                "topicId": {
+                    "description": "话题ID",
+                    "type": "integer"
+                },
+                "tradeTime": {
+                    "description": "成交的精确时间",
+                    "type": "string"
+                },
+                "turnover": {
+                    "description": "本次成交的价格",
+                    "type": "number"
+                }
+            }
+        },
+        "entity.Transaction": {
+            "description": "记录接入商钱包的每一笔资金变动，并追溯到触发该变动的具体用户。",
+            "type": "object",
+            "properties": {
+                "accountId": {
+                    "description": "接入商账户ID (指向partner_accounts.id)",
+                    "type": "integer"
+                },
+                "amount": {
+                    "description": "变动金额",
+                    "type": "number"
+                },
+                "balanceAfter": {
+                    "description": "本次变动后的余额",
+                    "type": "number"
+                },
+                "balanceBefore": {
+                    "description": "本次变动前的余额",
+                    "type": "number"
+                },
+                "currency": {
+                    "description": "货币单位",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "notes": {
+                    "description": "备注信息",
+                    "type": "string"
+                },
+                "partnerId": {
+                    "description": "接入商ID",
+                    "type": "integer"
+                },
+                "refId": {
+                    "description": "关联的外部记录ID",
+                    "type": "integer"
+                },
+                "refType": {
+                    "description": "关联的外部记录类型",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.TransactionRefType"
+                        }
+                    ]
+                },
+                "transactionType": {
+                    "description": "用于预加载账变类型的详细信息",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.TransactionType"
+                        }
+                    ]
+                },
+                "triggerUserId": {
+                    "description": "触发用户ID (指向users.id)",
+                    "type": "integer"
+                },
+                "triggerUserUid": {
+                    "description": "触发用户的接入商侧UID (冗余字段，方便查询)",
+                    "type": "integer"
+                },
+                "triggerUserUsername": {
+                    "description": "触发用户的用户名 (冗余字段，方便查询)",
+                    "type": "string"
+                },
+                "typeId": {
+                    "description": "账变类型ID",
+                    "type": "integer"
+                }
+            }
+        },
+        "entity.TransactionIOType": {
+            "type": "string",
+            "enum": [
+                "IN",
+                "OUT"
+            ],
+            "x-enum-comments": {
+                "TransactionIOTypeIn": "收入",
+                "TransactionIOTypeOut": "支出"
+            },
+            "x-enum-descriptions": [
+                "收入",
+                "支出"
+            ],
+            "x-enum-varnames": [
+                "TransactionIOTypeIn",
+                "TransactionIOTypeOut"
+            ]
+        },
+        "entity.TransactionRefType": {
+            "type": "string",
+            "enum": [
+                "trades",
+                "orders_cancel",
+                "orders_freeze",
+                "trades_debit",
+                "trades_fee",
+                "trades_credit",
+                "orders_split",
+                "trades_merge",
+                "share_events",
+                "orders"
+            ],
+            "x-enum-varnames": [
+                "TransactionRefTypeTrades",
+                "TransactionRefTypeOrderCancel",
+                "TransactionRefTypeOrderFreeze",
+                "TransactionRefTypeTradesDebit",
+                "TransactionRefTypeTradesFee",
+                "TransactionRefTypeTradesCredit",
+                "TransactionRefTypeOrderSplit",
+                "TransactionRefTypeTradesMerge",
+                "TransactionRefTypeShareEvents",
+                "TransactionRefTypeOrders"
+            ]
+        },
+        "entity.TransactionType": {
+            "type": "object",
+            "required": [
+                "code",
+                "name",
+                "type"
+            ],
+            "properties": {
+                "balanceChangeType": {
+                    "description": "定义对余额的具体操作",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.ChangeType"
+                        }
+                    ]
+                },
+                "code": {
+                    "$ref": "#/definitions/entity.TransactionTypeCode"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "frozenChangeType": {
+                    "description": "定义对冻结金额的具体操作",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.ChangeType"
+                        }
+                    ]
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "type": {
+                    "$ref": "#/definitions/entity.TransactionIOType"
+                }
+            }
+        },
+        "entity.TransactionTypeCode": {
+            "type": "string",
+            "enum": [
+                "DEPOSIT",
+                "WITHDRAWAL",
+                "TRADE_DEBIT",
+                "TRADE_CREDIT",
+                "TRADE_FEE",
+                "TRADE_FREEZE",
+                "TRADE_UNFREEZE",
+                "SETTLE_CREDIT",
+                "SPLIT_DEBIT",
+                "MERGE_CREDIT"
+            ],
+            "x-enum-comments": {
+                "TransactionTypeCodeDeposit": "用户充值",
+                "TransactionTypeCodeMergeCredit": "合并支出",
+                "TransactionTypeCodeSettleCredit": "结算收入 (盈利)",
+                "TransactionTypeCodeSplitDebit": "分拆支出",
+                "TransactionTypeCodeTradeCredit": "交易收入 (卖出)",
+                "TransactionTypeCodeTradeDebit": "交易支出 (买入)",
+                "TransactionTypeCodeTradeFee": "交易手续费",
+                "TransactionTypeCodeTradeFreeze": "交易冻结",
+                "TransactionTypeCodeTradeUnfreeze": "交易解冻",
+                "TransactionTypeCodeWithdrawal": "用户提现"
+            },
+            "x-enum-descriptions": [
+                "用户充值",
+                "用户提现",
+                "交易支出 (买入)",
+                "交易收入 (卖出)",
+                "交易手续费",
+                "交易冻结",
+                "交易解冻",
+                "结算收入 (盈利)",
+                "分拆支出",
+                "合并支出"
+            ],
+            "x-enum-varnames": [
+                "TransactionTypeCodeDeposit",
+                "TransactionTypeCodeWithdrawal",
+                "TransactionTypeCodeTradeDebit",
+                "TransactionTypeCodeTradeCredit",
+                "TransactionTypeCodeTradeFee",
+                "TransactionTypeCodeTradeFreeze",
+                "TransactionTypeCodeTradeUnfreeze",
+                "TransactionTypeCodeSettleCredit",
+                "TransactionTypeCodeSplitDebit",
+                "TransactionTypeCodeMergeCredit"
+            ]
+        },
+        "entity.UserShare": {
+            "type": "object",
+            "required": [
+                "avgBuyPrice",
+                "optionId",
+                "partnerId",
+                "topicId",
+                "uid",
+                "userId",
+                "username"
+            ],
+            "properties": {
+                "avgBuyPrice": {
+                    "type": "number"
+                },
+                "frozenQuantity": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "optionId": {
+                    "type": "integer"
+                },
+                "partnerId": {
+                    "type": "integer"
+                },
+                "profit": {
+                    "type": "number"
+                },
+                "quantity": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "settlementStatus": {
+                    "$ref": "#/definitions/entity.SettlementShareStatus"
+                },
+                "topicId": {
+                    "type": "integer"
+                },
+                "uid": {
+                    "type": "integer"
+                },
+                "userId": {
+                    "type": "integer"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer",
+                    "minimum": 0
+                }
+            }
+        },
+        "handler.CancelOrderReq": {
+            "type": "object",
+            "required": [
+                "orderId"
+            ],
+            "properties": {
+                "orderId": {
+                    "description": "需要取消的订单ID",
+                    "type": "integer",
+                    "example": 12345
+                }
+            }
+        },
+        "handler.CreateOrderReq": {
+            "type": "object",
+            "required": [
+                "category",
+                "optionId",
+                "orderType",
+                "quantity",
+                "requestId",
+                "topicId"
+            ],
+            "properties": {
+                "category": {
+                    "description": "订单类型: LIMIT(限价) 或 MARKET(市价)",
+                    "enum": [
+                        "LIMIT",
+                        "MARKET"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.OrderCategory"
+                        }
+                    ],
+                    "example": "LIMIT"
+                },
+                "optionId": {
+                    "description": "目标话题选项的ID",
+                    "type": "integer",
+                    "example": 201
+                },
+                "orderType": {
+                    "description": "订单方向: BUY 或 SELL",
+                    "type": "string",
+                    "enum": [
+                        "BUY",
+                        "SELL"
+                    ],
+                    "example": "BUY"
+                },
+                "price": {
+                    "description": "--- 以下为可选字段 ---",
+                    "type": "number",
+                    "example": 0.75
+                },
+                "quantity": {
+                    "description": "委托股数",
+                    "type": "number",
+                    "example": 100
+                },
+                "requestId": {
+                    "description": "幂等性请求ID，由调用方生成并确保唯一",
+                    "type": "string",
+                    "example": "REQ-USER1-1662109800"
+                },
+                "topicId": {
+                    "description": "目标话题的ID",
+                    "type": "integer",
+                    "example": 101
+                },
+                "total": {
+                    "description": "市价买单 (MARKET BUY) 建议填写：最大成交总额",
+                    "type": "number",
+                    "example": 75
+                }
+            }
+        },
+        "handler.FavoriteActionReq": {
+            "type": "object",
+            "required": [
+                "topicId"
+            ],
+            "properties": {
+                "topicId": {
+                    "description": "目标话题的ID",
+                    "type": "integer",
+                    "example": 101
+                }
+            }
+        },
+        "handler.KlineReq": {
+            "type": "object",
+            "required": [
+                "period"
+            ],
+            "properties": {
+                "endTime": {
+                    "description": "结束时间戳 (秒)",
+                    "type": "integer",
+                    "example": 1662196200
+                },
+                "limit": {
+                    "description": "数量限制，默认500",
+                    "type": "integer",
+                    "example": 500
+                },
+                "period": {
+                    "description": "K线周期",
+                    "type": "string",
+                    "enum": [
+                        "1m",
+                        "5m",
+                        "15m",
+                        "1h",
+                        "2h",
+                        "4h",
+                        "6h",
+                        "1d"
+                    ],
+                    "example": "1h"
+                },
+                "startTime": {
+                    "description": "开始时间戳 (秒)",
+                    "type": "integer",
+                    "example": 1662109800
+                },
+                "topicId": {
+                    "description": "话题ID (与topicOptionIds二选一)",
+                    "type": "integer",
+                    "example": 101
+                },
+                "topicOptionIds": {
+                    "description": "话题选项ID数组 (与topicId二选一)",
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    },
+                    "example": [
+                        201,
+                        202
+                    ]
+                }
+            }
+        },
+        "handler.ListHistoryOrdersReq": {
+            "type": "object",
+            "properties": {
+                "endTime": {
+                    "description": "筛选时间范围的结束 (按创建时间)",
+                    "type": "string",
+                    "example": "2025-01-02 23:59:59"
+                },
+                "orderType": {
+                    "description": "筛选订单方向: 'BUY' 或 'SELL'",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.OrderType"
+                        }
+                    ],
+                    "example": "BUY"
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "pageSize": {
+                    "type": "integer",
+                    "maximum": 100,
+                    "minimum": 1
+                },
+                "startTime": {
+                    "description": "筛选时间范围的开始 (按创建时间)",
+                    "type": "string",
+                    "example": "2025-01-01 00:00:00"
+                }
+            }
+        },
+        "handler.ListHoldersReq": {
+            "type": "object",
+            "required": [
+                "optionId"
+            ],
+            "properties": {
+                "optionId": {
+                    "description": "话题选项ID",
+                    "type": "integer",
+                    "example": 201
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "pageSize": {
+                    "type": "integer",
+                    "maximum": 100,
+                    "minimum": 1
+                }
+            }
+        },
+        "handler.ListOpenOrdersReq": {
+            "type": "object",
+            "properties": {
+                "endTime": {
+                    "description": "筛选时间范围的结束 (按创建时间)",
+                    "type": "string"
+                },
+                "optionID": {
+                    "description": "按照选项ID筛选",
+                    "type": "integer",
+                    "example": 1
+                },
+                "orderType": {
+                    "description": "筛选订单方向: 'BUY' 或 'SELL'",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.OrderType"
+                        }
+                    ],
+                    "example": "BUY"
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "pageSize": {
+                    "type": "integer",
+                    "maximum": 100,
+                    "minimum": 1
+                },
+                "startTime": {
+                    "description": "筛选时间范围的开始 (按创建时间)",
+                    "type": "string"
+                },
+                "topicID": {
+                    "description": "按话题ID筛选",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "handler.ListParentsReq": {
+            "type": "object",
+            "properties": {
+                "categoryId": {
+                    "description": "按分类ID筛选",
+                    "type": "integer",
+                    "example": 1
+                },
+                "title": {
+                    "description": "按父话题标题模糊搜索",
+                    "type": "string",
+                    "example": "赛事"
+                }
+            }
+        },
+        "handler.PartnerBalanceReq": {
+            "type": "object",
+            "required": [
+                "amount",
+                "notes",
+                "partnerId",
+                "requestId"
+            ],
+            "properties": {
+                "amount": {
+                    "description": "操作金额，使用字符串保证精度",
+                    "type": "string",
+                    "example": "1000.50"
+                },
+                "notes": {
+                    "description": "操作备注，将记录在流水中",
+                    "type": "string",
+                    "example": "运营活动奖励"
+                },
+                "partnerId": {
+                    "description": "目标接入商的ID",
+                    "type": "integer",
+                    "example": 1
+                },
+                "requestId": {
+                    "description": "调用方生成的唯一请求ID，用于幂等性控制",
+                    "type": "string",
+                    "example": "REQ-20250902-1"
+                }
+            }
+        },
+        "handler.TopicListReq": {
+            "type": "object",
+            "properties": {
+                "categoryId": {
+                    "description": "按分类ID筛选",
+                    "type": "integer",
+                    "example": 1
+                },
+                "isFavorite": {
+                    "description": "是否收藏",
+                    "type": "boolean",
+                    "example": true
+                },
+                "pTopicName": {
+                    "description": "按父话题标题模糊搜索",
+                    "type": "string",
+                    "example": "美国国会"
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "pageSize": {
+                    "type": "integer",
+                    "maximum": 100,
+                    "minimum": 1
+                },
+                "pid": {
+                    "description": "按父话题一级TAB ID筛选",
+                    "type": "integer",
+                    "example": 10
+                },
+                "sortBy": {
+                    "description": "排序字段, 例如: total_volume desc, end asc",
+                    "type": "string",
+                    "example": "total_volume desc"
+                }
+            }
+        },
+        "handler.TopicOpenOrdersReq": {
+            "type": "object",
+            "properties": {
+                "optionId": {
+                    "description": "[可选] 按选项ID筛选",
+                    "type": "integer"
+                },
+                "orderType": {
+                    "description": "[可选] 按订单方向筛选",
+                    "enum": [
+                        "BUY",
+                        "SELL"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/entity.OrderType"
+                        }
+                    ]
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "pageSize": {
+                    "type": "integer",
+                    "maximum": 100,
+                    "minimum": 1
+                },
+                "topicId": {
+                    "description": "[可选] 按话题ID筛选",
+                    "type": "integer"
+                }
+            }
+        },
+        "handler.TopicViewReq": {
+            "type": "object",
+            "required": [
+                "topicId"
+            ],
+            "properties": {
+                "topicId": {
+                    "description": "话题的唯一ID",
+                    "type": "integer",
+                    "example": 101
+                }
+            }
+        },
+        "handler.TotalAssetsResponse": {
+            "type": "object",
+            "properties": {
+                "totalAssets": {
+                    "description": "格式化为字符串的总资产",
+                    "type": "string"
+                }
+            }
+        },
+        "handler.TransactionListReq": {
+            "type": "object",
+            "properties": {
+                "endDate": {
+                    "description": "结束日期, ISO 8601 格式",
+                    "type": "string",
+                    "example": "2025-09-15T23:59:59Z"
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "pageSize": {
+                    "type": "integer",
+                    "maximum": 100,
+                    "minimum": 1
+                },
+                "startDate": {
+                    "description": "开始日期, ISO 8601 格式 \"2025-09-15T00:00:00Z\"",
+                    "type": "string",
+                    "example": "2025-09-15T00:00:00Z"
+                },
+                "typeIds": {
+                    "description": "筛选账变类型ID数组，例如 [1, 3, 5]",
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    },
+                    "example": [
+                        1,
+                        3
+                    ]
+                }
+            }
+        },
+        "handler.getHoldingReq": {
+            "type": "object",
+            "required": [
+                "optionId"
+            ],
+            "properties": {
+                "optionId": {
+                    "description": "话题选项的唯一ID",
+                    "type": "integer",
+                    "example": 201
+                }
+            }
+        },
+        "handler.listHoldingsReq": {
+            "type": "object",
+            "properties": {
+                "optionId": {
+                    "description": "[可选] 按话题选项ID进行筛选",
+                    "type": "integer",
+                    "example": 201
+                },
+                "page": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "pageSize": {
+                    "type": "integer",
+                    "maximum": 100,
+                    "minimum": 1
+                }
+            }
+        },
+        "response.PageResult": {
+            "type": "object",
+            "properties": {
+                "list": {
+                    "description": "列表数据"
+                },
+                "page": {
+                    "description": "当前页码",
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "description": "每页数量",
+                    "type": "integer"
+                },
+                "total": {
+                    "description": "总记录数",
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "description": "总页数",
+                    "type": "integer"
+                }
+            }
+        },
+        "response.Response": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "description": "自定义业务码 (0表示成功)",
+                    "type": "integer"
+                },
+                "data": {
+                    "description": "数据负载"
+                },
+                "message": {
+                    "description": "提示信息",
+                    "type": "string"
+                },
+                "requestID": {
+                    "description": "如果为空则不显示",
+                    "type": "string"
+                }
+            }
+        },
+        "service.HolderDetailDTO": {
+            "type": "object",
+            "properties": {
+                "currentValue": {
+                    "description": "当前价值",
+                    "type": "string"
+                },
+                "holdingPercentage": {
+                    "description": "持有百分比 \"8.52%\"",
+                    "type": "string"
+                },
+                "totalHolding": {
+                    "description": "持股数",
+                    "type": "integer"
+                },
+                "userId": {
+                    "description": "用户ID",
+                    "type": "integer"
+                },
+                "username": {
+                    "description": "用户名",
+                    "type": "string"
+                }
+            }
+        },
+        "service.HoldingDetailDTO": {
+            "type": "object",
+            "required": [
+                "avgBuyPrice",
+                "optionId",
+                "partnerId",
+                "topicId",
+                "uid",
+                "userId",
+                "username"
+            ],
+            "properties": {
+                "avgBuyPrice": {
+                    "type": "number"
+                },
+                "frozenQuantity": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "holdingPercentage": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "optionId": {
+                    "type": "integer"
+                },
+                "optionText": {
+                    "type": "string"
+                },
+                "partnerId": {
+                    "type": "integer"
+                },
+                "profit": {
+                    "type": "number"
+                },
+                "quantity": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "settlementStatus": {
+                    "$ref": "#/definitions/entity.SettlementShareStatus"
+                },
+                "topicId": {
+                    "type": "integer"
+                },
+                "topicTitle": {
+                    "type": "string"
+                },
+                "uid": {
+                    "type": "integer"
+                },
+                "userId": {
+                    "type": "integer"
+                },
+                "username": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer",
+                    "minimum": 0
+                }
+            }
+        },
+        "service.ParentTopicDTO": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "service.PendingOrderInfo": {
+            "type": "object",
+            "properties": {
+                "consumer": {
+                    "type": "string"
+                },
+                "idleTime": {
+                    "type": "integer"
+                },
+                "messageId": {
+                    "type": "string"
+                },
+                "orderId": {
+                    "type": "integer"
+                },
+                "requestId": {
+                    "type": "string"
+                },
+                "retryCount": {
+                    "type": "integer"
+                }
+            }
+        },
+        "service.S2SRequest": {
+            "type": "object",
+            "required": [
+                "apiKey",
+                "data"
+            ],
+            "properties": {
+                "apiKey": {
+                    "type": "string"
+                },
+                "data": {
+                    "type": "string"
+                }
+            }
+        },
+        "service.TopicOpenOrdersResp": {
+            "type": "object",
+            "properties": {
+                "bestBuyPrice": {
+                    "description": "最优买价 (买单最高价)",
+                    "type": "number"
+                },
+                "bestSellPrice": {
+                    "description": "最优卖价 (卖单最低价)",
+                    "type": "number"
+                },
+                "latestPrice": {
+                    "description": "最新成交价",
+                    "type": "number",
+                    "example": 0.66
+                },
+                "list": {
+                    "description": "列表数据"
+                },
+                "page": {
+                    "description": "当前页码",
+                    "type": "integer"
+                },
+                "pageSize": {
+                    "description": "每页数量",
+                    "type": "integer"
+                },
+                "total": {
+                    "description": "总记录数",
+                    "type": "integer"
+                },
+                "totalPages": {
+                    "description": "总页数",
+                    "type": "integer"
+                },
+                "totalQuantity": {
+                    "description": "市面最大交易总股数",
+                    "type": "integer",
+                    "example": 10
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "description": "Type \"Bearer\" followed by a space and a JWT token.",
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
+        }
+    }
+}

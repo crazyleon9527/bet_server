@@ -1,0 +1,15 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+    name: bet-server-ingress
+    namespace: hashrace-bet
+    annotations:
+        kubernetes.io/ingress.global-static-ip-name: "hashrace-bet-server-static-ip"
+        networking.gke.io/managed-certificates: "bet-server-managed-cert"
+        ingress.kubernetes.io/force-ssl-redirect: "true" # 强制使用HTTPS
+spec:
+  defaultBackend:
+    service:
+      name: bet-server-svc
+      port:
+        number: 3002

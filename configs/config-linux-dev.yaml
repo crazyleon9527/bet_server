@@ -1,0 +1,64 @@
+ServiceSettings:
+  AppVersion: "1.1.0"  #版本号配置
+  ListenAddress: 0.0.0.0:3002  #监听地址
+  Timezone: 'Asia/Kolkata' #时区'Asia/Shanghai'
+  JwtSignKey: 'julier@landing2023' #jwt授权签名
+  TokenExpireTime: 1 #1小时
+  TokenRefreshTime: 48 # 2天
+  EnableCors: true #是否开启跨域
+  VerificationType: 1 # 1短信,2邮箱
+  Language: 'en-US' #默认语言 locale
+  Area: 'cn' #区域
+  TrustedUserCode: 9418 #内部验证码
+  Environment: 'debug' # 或者 'production'
+  EnablePprof: true #是否中注册性能分析
+  EnableTask: true  #是否开启任务列表
+  EnableSwagger: true #是否开启swagger文
+  OrderBookMode: "redis"  # 或 "memory"
+
+DBSettings:
+  Driver: 'mysql'
+  DataSource: 'k8sdevelop:k8sdevelop@tcp(10.30.0.5:3306)/bet_server?charset=utf8mb4&parseTime=True&loc=Local'
+  DataSourceReplicas: [ ] #从库
+  DataSourceSearchReplicas: [ 'k8sdevelop:k8sdevelop@tcp(10.30.0.5:3306)/bet_server?charset=utf8mb4&parseTime=True&loc=Local' ] #读库
+  MaxIdleConn: 100
+  MaxOpenConn: 500
+  EnableAutoMigrate: true #migrate tables
+  Trace: false
+  AtRestEncryptKey:
+  QueryTimeout: 30
+
+RDBSettings:
+  DataSource: '10.1.0.42:6379'
+  #是否使用redis集群模式
+  UseCluster: false
+  # 集群模式（推荐，填写所有节点）
+  ClusterAddrs:
+    - '10.1.0.42:6379'
+  # Password: 'f4HmnAIRzsAinGGlqwXf'
+  Password:
+  #集群模式下 DB默认无效
+  DB: 0
+  PoolSize: 10
+  MinIdleConn: 5
+  MaxConnAge: 60
+  PoolTimeout: 30
+  IdleTimeout: 5
+
+StorageSettings:
+  Endpoint: "storage.jhkj.ddns.us"
+  AccessKey: "admin"
+  SecretKey: "password123"
+  UseSSL: false
+
+
+TelegramSetting:
+  ApiToken: '7033519352:AAHyLsBtt9iDU60lw1xx07mp2UA3lGv1Irw'  # StarlightEcho2024Bot
+  Proxy:
+  ManagerID: 6657139894
+
+InfluxDBSettings:
+  URL: 'https://us-east-1-1.aws.cloud2.influxdata.com'
+  AuthToken: "wEs-GjSyTr5MUNgqkhJ8JzXwgLvxlzkJZ4B_LEV1e6SUtdqv9lj7t1gopPsImvn5LcCjPEHp9UxgHvCMR_1nog=="
+  Org: 'hashrace'
+  Bucket: 'bet_server_klines'

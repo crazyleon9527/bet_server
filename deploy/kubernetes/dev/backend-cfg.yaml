@@ -1,0 +1,16 @@
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: bet-server-backend-config
+  namespace: hashrace-bet
+spec:
+  # healthCheck 部分用于定义健康检查的详细规则
+  healthCheck:
+    requestPath: /health #健康检查端点
+    # 可选字段：健康检查的配置，可以根据您的应用性能调整
+    port: 3002               # 检查 Pod 的端口
+    type: HTTP                # 检查 HTTP 类型
+    checkIntervalSec: 30      # 检查间隔，单位：秒
+    timeoutSec: 5             # 超时时间，单位：秒
+    healthyThreshold: 1       # 连续成功 1 次后标记为健康
+    unhealthyThreshold: 2     # 连续失败 2 次后标记为不健康
